@@ -102,7 +102,7 @@ const GAME: Record<string, GameSide> = {
 
 interface Synced {
   collection: { name: string; symbol: string; editionsPerCharacter: number; totalCharacters: number; founder: string; site: string; contract: { chainId: number; address: string } | null };
-  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { html: string; png: string }; tokenIds: number[] }[];
+  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { html: string; png: string; cutout: string | null }; rocks: string[]; tokenIds: number[] }[];
 }
 const collection = raw as unknown as Synced;
 
@@ -111,7 +111,7 @@ export const COLLECTION = collection.collection;
 export const CHARACTERS: CharacterDef[] = collection.characters.map(c => {
   const g = GAME[c.id];
   if (!g) throw new Error(`no game definition for ${c.id}: add it to src/content/characters.ts`);
-  return { id: c.id, number: c.number, title: c.title, name: c.name, rarity: c.rarity, origin: c.origin, lore: c.lore, stats: c.stats, art: c.art, ...g };
+  return { id: c.id, number: c.number, title: c.title, name: c.name, rarity: c.rarity, origin: c.origin, lore: c.lore, stats: c.stats, art: c.art, rocks: c.rocks, ...g };
 });
 
 export const byId = (id: string) => CHARACTERS.find(c => c.id === id)!;

@@ -61,8 +61,10 @@
       },
       "art": {
         "html": "characters/001-kurogane-rai/art.html",
-        "png": "characters/001-kurogane-rai/portrait.jpg"
+        "png": "characters/001-kurogane-rai/portrait.jpg",
+        "cutout": "characters/001-kurogane-rai/cutout.png"
       },
+      "rocks": [],
       "tokenIds": [
         1,
         2,
@@ -120,8 +122,17 @@
       },
       "art": {
         "html": "characters/002-amane-sora/art.html",
-        "png": "characters/002-amane-sora/portrait.jpg"
+        "png": "characters/002-amane-sora/portrait.jpg",
+        "cutout": "characters/002-amane-sora/cutout.png"
       },
+      "rocks": [
+        "characters/002-amane-sora/rock0.png",
+        "characters/002-amane-sora/rock1.png",
+        "characters/002-amane-sora/rock2.png",
+        "characters/002-amane-sora/rock3.png",
+        "characters/002-amane-sora/rock4.png",
+        "characters/002-amane-sora/rock5.png"
+      ],
       "tokenIds": [
         4,
         5,

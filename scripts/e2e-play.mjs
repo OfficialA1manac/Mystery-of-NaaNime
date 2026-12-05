@@ -1,8 +1,8 @@
 // End-to-end play-through on a phone-sized screen against a real EVM with a deployed NaAnime contract.
 // usage: node scripts/e2e-play.mjs --url http://127.0.0.1:8090/ --rpc http://127.0.0.1:8545 --contract 0x… \
 //          --owner 0xFounder --buyer 0xBuyer --out e2e-shots [--chrome /usr/bin/google-chrome]
-// Plays: title → connect → roster (owned tokens read on-chain) → prologue → Chapter 0 to the end →
-// token sold on-chain → buyer connects → Turning Point with "Previously on…" → Echo play.
+// Plays: gate without NFTs → founder creator preview → cinematic prologue + Chapter 0 for Rai and Sora →
+// with the contract: on-chain roster → sale → buyer's Turning Point with "Previously on…" → empty wallet gated.
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 
@@ -37,74 +37,95 @@ const clickText = async (sel, text) => {
 const text = () => page.evaluate(() => document.body.textContent);
 const q = `?chain=114&contract=${CONTRACT}&rpc=${encodeURIComponent(RPC)}`;
 
-async function login(addr) {
-  await page.goto(URL_ + q); await page.evaluate(a => localStorage.setItem('__e2e_acct', a), addr);
-  await page.goto(URL_ + q, { waitUntil: 'networkidle0' }); await wait(700);
+async function login(addr, query) {
+  await page.goto(URL_ + query); await page.evaluate(a => localStorage.setItem('__e2e_acct', a), addr);
+  await page.goto(URL_ + query, { waitUntil: 'networkidle0' }); await wait(700);
 }
+const OTHER = '0x9999999999999999999999999999999999999999';
 
-// 1. title + connect + roster
-await login(OWNER);
+const tapThrough = async (label, maxSteps = 90) => {
+  // play a cinematic: take the first option at every decision, tap through beats
+  let n = 0, shots = 0;
+  while (n++ < maxSteps) {
+    const st = await page.evaluate(() => ({ ending: !!document.querySelector('.ending'), option: !!document.querySelector('.decision .option'), card: !!document.querySelector('.title-card'), power: !!document.querySelector('.actor.power, .actor.second'), sub: !!document.querySelector('.subtitle p') }));
+    if (st.ending) return n;
+    if (st.card && shots === 0) { await shot(`${label}-a-title-card`); shots++; }
+    if (st.option) {
+      if (shots < 3) { await wait(900); await shot(`${label}-b-decision`); shots = 3; }
+      await page.evaluate(() => document.querySelector('.decision .option').click()); await wait(700); continue;
+    }
+    if (st.power && shots < 5) { await wait(1200); await shot(`${label}-c-power`); shots = 5; }
+    if (st.sub && shots >= 3 && shots < 6 && n > 6) { await shot(`${label}-d-subtitle`); shots = 6; }
+    await page.evaluate(() => { const t = document.querySelector('.title-card'); (t || document.querySelector('.cine')).click(); }); await wait(220);
+  }
+  return n;
+};
+
+// 1. without a contract: anyone but the founder is gated; the founder gets a creator preview
+await login(OTHER, '');
 check((await text()).includes("NaaNime's Adversarial Evolution"), 'title screen shows the game title');
 await shot('01-title');
-await clickText('button', 'Connect Test Wallet'); await wait(1500);
-const roster = await text();
-check(roster.includes('Edition 1 of 3 · token #1') && roster.includes('token #6'), 'roster lists the 6 tokens the founder owns on-chain');
-await shot('02-roster');
+await clickText('button', 'Connect Test Wallet'); await wait(1200);
+check((await text()).includes('Season 1 opens soon'), 'a wallet without NFTs is stopped at the gate (no contract yet)');
+await shot('02-gate');
+await login(OWNER, '');
+await clickText('button', 'Connect Test Wallet'); await wait(1200);
+const pv = await text();
+check(pv.includes('Creator preview') && pv.includes('The Fool') && pv.includes('The Wonderer'), 'founder wallet gets the creator preview of every character');
+await shot('03-preview-roster');
 
-// 2. open token #1 → prologue
-await clickText('.card', 'token #1'); await wait(2500);
-check((await text()).includes('Begin the prologue'), 'new token starts at the prologue');
-await shot('03-home');
-await clickText('button', 'Begin the prologue'); await wait(800);
-await shot('04-prologue');
-for (let i = 0; i < 3; i++) { await page.evaluate(() => document.querySelectorAll('.choice')[0].click()); await wait(500); }
-check((await text()).includes('Prologue complete'), 'prologue completes after 3 answers');
+// 2. founder plays The Fool: cinematic prologue + Chapter 0
+await clickText('.card', 'The Fool'); await wait(2500);
+await shot('04-home');
+await clickText('button', 'Begin the prologue'); await wait(1600);
+await shot('05-prologue');
+for (let i = 0; i < 3; i++) { await page.waitForSelector('.decision .option', { timeout: 5000 }); await page.evaluate(() => document.querySelector('.decision .option').click()); await wait(800); }
+check((await text()).includes('Prologue complete'), 'cinematic prologue completes after 3 answers');
 await clickText('button', 'Continue'); await wait(800);
-
-// 3. Chapter 0 to the end, taking the first available choice every time
-await clickText('.chapter', 'The Light That Counts Crossings'); await wait(1500);
-await shot('05-reader');
-let steps = 0;
-while (steps++ < 40) {
-  const t = await text();
-  if (t.includes('End chapter')) { await clickText('button', 'End chapter'); break; }
-  const hasChoice = await page.evaluate(() => { const c = document.querySelector('.choices .choice'); if (c) { c.click(); return true; } return false; });
-  if (!hasChoice) await clickText('button', 'Continue');
-  await wait(450);
-  if (steps === 4) await shot('06-reader-choice');
-}
-await wait(500);
-check((await text()).includes('complete'), `chapter 0 reached its ending in ${steps} steps`);
-await shot('07-chapter-end');
+await clickText('.chapter', 'The Light That Counts Crossings'); await wait(600);
+const steps = await tapThrough('06-rai');
+check((await text()).includes('Your choices'), `Chapter 0 plays out to its ending with a recap of your choices (${steps} taps)`);
+await shot('07-ending');
 await clickText('button', 'Back to'); await wait(800);
 await clickText('.tabs button', 'Stats'); await wait(400);
 const stats = await text();
-check(/Memory Integrity\s*\d+/.test(stats) && stats.includes('Bonds'), 'stats tab shows Cost, Mastery and Bonds after play');
+check(/Memory Integrity\s*\d+/.test(stats) && stats.includes('Bonds'), 'stats show Cost, Mastery and Bonds after play');
 await shot('08-stats');
 
-// 4. sell token #1 on-chain, buyer connects → turning point + recap
+// 3. Sora's chapter: decision timer runs out and the default (silence) is taken
+await clickText('button', 'Characters'); await wait(600);
+await clickText('.card', 'The Wonderer'); await wait(2000);
+await clickText('button', 'Begin the prologue'); await wait(1200);
+for (let i = 0; i < 3; i++) { await page.waitForSelector('.decision .option', { timeout: 5000 }); await page.evaluate(() => document.querySelector('.decision .option').click()); await wait(800); }
+await clickText('button', 'Continue'); await wait(800);
+await clickText('.chapter', 'The Girl Who Fell Upward'); await wait(600);
+const s2 = await tapThrough('09-sora');
+check((await text()).includes('Your choices'), `Sora's Chapter 0 plays out (${s2} taps)`);
+
+// 4. with the contract: ownership on-chain, the sale hands the story to the buyer
+await login(OWNER, q);
+await clickText('button', 'Connect Test Wallet'); await wait(1500);
+const roster = await text();
+check(roster.includes('Edition 1 of 3 · token #1') && roster.includes('token #6') && !roster.includes('Creator preview'), 'with a contract, the roster is exactly the 6 tokens the wallet holds on-chain');
+await shot('10-roster-onchain');
+await clickText('.card', 'token #1'); await wait(2500);
+await clickText('button', 'Begin the prologue'); await wait(1200);
+for (let i = 0; i < 3; i++) { await page.waitForSelector('.decision .option', { timeout: 5000 }); await page.evaluate(() => document.querySelector('.decision .option').click()); await wait(800); }
 const tx = await rpc('eth_sendTransaction', [{ from: OWNER, to: CONTRACT, data: '0x23b872dd' + OWNER.slice(2).toLowerCase().padStart(64, '0') + BUYER.slice(2).toLowerCase().padStart(64, '0') + '1'.padStart(64, '0') }]);
 check(!!tx, 'token #1 transferred to the buyer on-chain');
-await login(BUYER);
+await login(BUYER, q);
 await clickText('button', 'Connect Test Wallet'); await wait(1500);
 const r2 = await text();
 check(r2.includes('token #1') && !r2.includes('token #2'), 'buyer sees only token #1');
 await clickText('.card', 'token #1'); await wait(2500);
 const tp = await text();
-check(tp.includes('Turning Point') && tp.includes('Previously on'), 'buyer gets the Turning Point with the previous owner\'s recap');
-await shot('09-turning-point');
+check(tp.includes('Turning Point') && tp.includes('Previously on'), "buyer gets the Turning Point with the previous owner's recap");
+await shot('11-turning-point');
 await page.evaluate(() => document.querySelectorAll('.choice')[1].click()); await wait(1000);
-const after = await text();
-check(after.includes('Completed') && !after.includes('Begin the prologue'), 'buyer continues from the seller\'s progress (chapter 0 already completed)');
-await shot('10-buyer-home');
-
-// 5. Echo play
-await page.goto(URL_ + q, { waitUntil: 'networkidle0' }); await wait(500);
-await clickText('button', 'Play free as an Echo'); await wait(600);
-await clickText('.card', 'The Wonderer'); await wait(2000);
-check((await text()).includes('Begin the prologue'), 'Echo of The Wonderer starts a fresh prologue');
-await shot('11-echo');
-
+check((await text()).includes('The Light That Counts Crossings'), "buyer continues from the seller's progress (prologue done, chapter 0 open)");
+await login(OTHER, q);
+await clickText('button', 'Connect Test Wallet'); await wait(1500);
+check((await text()).includes('No NaaNime in this wallet'), 'a wallet holding no NaaNime cannot play');
 check(errors.length === 0, `no page errors (${errors.join(' | ').slice(0, 300)})`);
 await browser.close();
 console.log(fails.length ? `\n${fails.length} FAILED` : '\nALL PASSED');

@@ -31,10 +31,35 @@ for (const r of rel.releases) {
   writeFileSync(join(out, 'art.html'), html.replace('</body>', BRIDGE + '</body>'));
   // 1024 portrait for cards (the 2048 still is more than a phone needs)
   execFileSync('python3', ['-c', `from PIL import Image; Image.open(r'${join(COL, 'docs', 'media', `${stem}.png`)}').convert('RGB').resize((1024,1024), Image.LANCZOS).save(r'${join(out, 'portrait.jpg')}', quality=88)`]);
+  // Transparent full-body cut-out for cinematic scenes, from the render sources (x8 art + figure matte).
+  const SRC = { 'kurogane-rai': ['x8_eyes.png', 'matte.png'], 'amane-sora': ['x8_ink.png', 'rocks-x8/matte.png'] }[r.slug];
+  let cutout = null;
+  if (SRC && existsSync(join(COL, 'source', stem, SRC[0]))) {
+    execFileSync('python3', ['-c', `
+from PIL import Image, ImageFilter
+im = Image.open(r'${join(COL, 'source', stem, SRC[0])}').convert('RGB')
+m = Image.open(r'${join(COL, 'source', stem, SRC[1])}').convert('L').point(lambda v: 0 if v > 127 else 255).filter(ImageFilter.GaussianBlur(1.2))
+im.putalpha(m); bb = m.getbbox(); im = im.crop(bb)
+h = 1600; w = round(im.size[0] * h / im.size[1])
+im.resize((w, h), Image.LANCZOS).save(r'${join(out, 'cutout.png')}', optimize=True)
+`]);
+    cutout = `characters/${stem}/cutout.png`;
+  }
+  // Sora's orbiting stones as sprites for scenes
+  if (existsSync(join(COL, 'source', stem, 'rocks-x4', 'props.png'))) {
+    execFileSync('python3', ['-c', `
+import json
+from PIL import Image
+a = Image.open(r'${join(COL, 'source', stem, 'rocks-x4', 'props.png')}'); j = json.load(open(r'${join(COL, 'source', stem, 'rocks-x4', 'props.json')}'))
+for i, p in enumerate(j['props'][:6]):
+    s = a.crop((p['x'], p['y'], p['x'] + p['w'], p['y'] + p['h'])); s.thumbnail((220, 220)); s.save(r'${out}/rock%d.png' % i, optimize=True)
+`]);
+  }
   characters.push({
     id: r.slug, number: r.number, stem, title: r.title, name: r.name, rarity: r.rarity, origin: !!r.origin,
     lore: ch.lore, abilities: ch.abilities, stats: ch.stats,
-    art: { html: `characters/${stem}/art.html`, png: `characters/${stem}/portrait.jpg` },
+    art: { html: `characters/${stem}/art.html`, png: `characters/${stem}/portrait.jpg`, cutout },
+    rocks: existsSync(join(out, 'rock0.png')) ? Array.from({ length: 6 }, (_, i) => `characters/${stem}/rock${i}.png`).filter((_, i) => existsSync(join(out, `rock${i}.png`))) : [],
     tokenIds: Array.from({ length: C.editionsPerCharacter }, (_, i) => (r.number - 1) * C.editionsPerCharacter + i + 1),
   });
 }

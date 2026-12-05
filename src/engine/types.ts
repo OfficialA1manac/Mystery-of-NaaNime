@@ -41,13 +41,24 @@ export interface Choice {
   key?: boolean;
 }
 
+/** Where a scene is set (each has its own procedural backdrop and ambience). */
+export type SetId = 'gatehouse' | 'harbour' | 'clockshop' | 'sky' | 'margin';
+/** Camera framing: wide shows everyone head to toe, medium is waist up, close is the face. */
+export type Shot = 'wide' | 'medium' | 'close';
+export interface CastMember { id: string; pos?: 'left' | 'center' | 'right'; state?: ArtState }
+export interface Scene { set: SetId; shot?: Shot; cast?: CastMember[]; focus?: string; clocks?: 'stopped' | 'running' }
+
 export interface StoryNode {
   id: string;
   /** Paragraphs. Supports {{name}}, {{title}}, {{owner}} and {{cost}} placeholders. */
   text: string[];
   speaker?: string;
   art?: ArtState;
+  /** Staging for the cinematic reader. Omitted fields carry over from the previous node. */
+  scene?: Scene;
   choices?: Choice[];
+  /** Decide before the timer runs out, or the default choice is taken (silence is a choice too). */
+  timer?: { seconds: number; default: string };
   next?: string;
   effects?: Effect[];
   end?: { summary: string; nextChapter?: string };
@@ -105,7 +116,8 @@ export interface CharacterDef {
   prologue: PrologueQuestion[];
   turningPoints: TurningPoint[];
   firstChapter: string;
-  art: { html: string; png: string };
+  art: { html: string; png: string; cutout: string | null };
+  rocks?: string[];
   hue: number;                 // UI accent hue
 }
 

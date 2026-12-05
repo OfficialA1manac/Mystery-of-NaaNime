@@ -10,7 +10,7 @@ const short = (a: string) => (a.startsWith('0x') ? `${a.slice(0, 6)}…${a.slice
 export function Home({ play, onBack, onPrologue, onChapter, onResume }: {
   play: Play; onBack: () => void; onPrologue: () => void; onChapter: (id: string) => void; onResume: () => void;
 }) {
-  const { ch, save, echo } = play;
+  const { ch, save, preview } = play;
   const [tab, setTab] = useState<'story' | 'stats' | 'lore'>('story');
   const chapters = chaptersFor(ch.id);
   const history = recap(save);
@@ -19,7 +19,7 @@ export function Home({ play, onBack, onPrologue, onChapter, onResume }: {
   return (
     <main className="screen home" style={{ ['--hue' as string]: ch.hue }}>
       <header className="bar"><button className="link" onClick={onBack}>← Characters</button>
-        <span className="chip">{echo ? 'Echo' : `Edition ${save.edition}/3`}</span></header>
+        <span className="chip">{preview ? 'Creator preview' : `Edition ${save.edition}/3`}</span></header>
       <ArtFrame src={ch.art.html} title={`${ch.title} — live art`} className="hero" />
       <p className="tap-hint">Tap the art to power up · double-tap for the second power</p>
       <div className="namecard">
@@ -61,7 +61,6 @@ export function Home({ play, onBack, onPrologue, onChapter, onResume }: {
                 );
               })}
               <div className="chapter locked"><span className="sub">Arc I</span><b>The Breach</b><span className="sub">Coming with the next release</span></div>
-              {echo && save.completed.length > 1 && <p className="note">That's the end of the free Echo. Own {ch.title} to keep going — and keep your choices.</p>}
             </div>
           )}
         </section>

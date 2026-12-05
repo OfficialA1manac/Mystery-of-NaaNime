@@ -132,3 +132,28 @@ describe('saves', () => {
     expect(validateSave({})).toBe(false);
   });
 });
+
+describe('staging', () => {
+  it('carries scene fields over, applies the node art to the playable character, resets clocks on a new set', async () => {
+    const { resolveScene, parseBeat } = await import('./engine');
+    const ch = chapterById('rai-0')!;
+    let sc = resolveScene(null, ch.nodes.gatehouse, 'kurogane-rai');
+    expect(sc).toMatchObject({ set: 'gatehouse', shot: 'wide' });
+    sc = resolveScene(sc, ch.nodes.feel, 'kurogane-rai');
+    expect(sc.shot).toBe('close');
+    expect(sc.cast?.map(c => c.id)).toEqual(['kurogane-rai']);
+    sc = resolveScene(sc, ch.nodes.redactor, 'kurogane-rai');
+    expect(sc.clocks).toBe('running');
+    sc = resolveScene(sc, ch.nodes.ask, 'kurogane-rai');
+    expect(sc.clocks).toBe('running');
+    expect(sc.cast?.find(c => c.id === 'kurogane-rai')?.state).toBe('power');
+    sc = resolveScene(sc, ch.nodes.flee, 'kurogane-rai');
+    expect(sc.set).toBe('sky');
+    expect(sc.clocks).toBeUndefined();
+    expect(parseBeat('[Sora] Hi.')).toEqual({ speaker: 'Sora', line: 'Hi.' });
+    expect(parseBeat('Rain.')).toEqual({ speaker: null, line: 'Rain.' });
+  });
+  it('every scene uses characters that have cut-outs', () => {
+    for (const c of CHAPTERS) for (const n of Object.values(c.nodes)) for (const m of n.scene?.cast ?? []) expect(byId(m.id)?.art.cutout).toBeTruthy();
+  });
+});

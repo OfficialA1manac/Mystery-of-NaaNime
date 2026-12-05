@@ -188,6 +188,7 @@ export function lintChapter(chapter: Chapter): string[] {
   const errs: string[] = [];
   const ids = Object.keys(chapter.nodes);
   if (!chapter.nodes[chapter.start]) errs.push(`start node "${chapter.start}" missing`);
+  else if (!chapter.nodes[chapter.start].scene) errs.push('start node needs a scene (set + cast)');
   for (const [id, n] of Object.entries(chapter.nodes)) {
     if (n.id !== id) errs.push(`node key ${id} != id ${n.id}`);
     const outs = [...(n.choices ?? []).map(c => c.to), ...(n.next ? [n.next] : [])];
@@ -196,6 +197,8 @@ export function lintChapter(chapter: Chapter): string[] {
     for (const to of outs) if (!chapter.nodes[to]) errs.push(`${id} → missing node "${to}"`);
     const cids = (n.choices ?? []).map(c => c.id);
     if (new Set(cids).size !== cids.length) errs.push(`${id}: duplicate choice ids`);
+    if (n.timer && !cids.includes(n.timer.default)) errs.push(`${id}: timer default "${n.timer.default}" is not a choice`);
+    if (n.timer && (n.choices ?? []).find(c => c.id === n.timer!.default)?.if) errs.push(`${id}: timer default must not be conditional`);
   }
   const seen = new Set<string>(); const stack = [chapter.start];
   while (stack.length) {
@@ -205,4 +208,26 @@ export function lintChapter(chapter: Chapter): string[] {
   for (const id of ids) if (!seen.has(id)) errs.push(`${id}: unreachable`);
   if (!ids.some(id => chapter.nodes[id].end)) errs.push('no ending');
   return errs;
+}
+
+// ---- staging ---------------------------------------------------------------------------------------
+
+/**
+ * The scene on screen at a node: fields the node leaves out carry over from the previous scene
+ * (a new set resets the clocks), and the node's `art` sets the playable character's power state
+ * unless the cast entry sets one itself.
+ */
+export function resolveScene(prev: import('./types').Scene | null, node: StoryNode, mainId: string): import('./types').Scene {
+  const ns = node.scene;
+  const base = prev ?? { set: 'margin' as const, shot: 'wide' as const, cast: [] };
+  const set = ns?.set ?? base.set;
+  const merged = { ...base, ...ns, set, clocks: ns?.clocks ?? (set === base.set ? base.clocks : undefined) };
+  const cast = (ns?.cast ?? base.cast ?? []).map(c => (c.id === mainId && !ns?.cast?.find(x => x.id === mainId)?.state && node.art ? { ...c, state: node.art } : c));
+  return { ...merged, cast };
+}
+
+/** "[Sora] line" → speaker + line; anything else is narration. */
+export function parseBeat(text: string): { speaker: string | null; line: string } {
+  const m = /^\[([^\]]+)\]\s*(.*)$/.exec(text);
+  return m ? { speaker: m[1], line: m[2] } : { speaker: null, line: text };
 }

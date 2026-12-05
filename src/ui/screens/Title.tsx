@@ -2,9 +2,9 @@ import type { WalletInfo } from '../../chain/chain';
 import { CHARACTERS } from '../../content/characters';
 import { GAME_TITLE } from '../App';
 
-export function Title({ wallets, busy, error, onConnect, onEcho }: {
+export function Title({ wallets, busy, error, onConnect }: {
   wallets: WalletInfo[]; busy: string | null; error: string | null;
-  onConnect: (w: WalletInfo) => void; onEcho: () => void;
+  onConnect: (w: WalletInfo) => void;
 }) {
   return (
     <main className="title-screen">
@@ -23,10 +23,13 @@ export function Title({ wallets, busy, error, onConnect, onEcho }: {
             {busy ?? `Connect ${w.name}`}
           </button>
         )) : (
-          <p className="note">Open this page in your wallet's browser (Bifrost, MetaMask) to play the NaaNime you own.</p>
+          <>
+            <p className="note">Open this page inside your wallet app's browser (Bifrost, MetaMask) to connect.</p>
+            <a className="btn primary" href={`https://metamask.app.link/dapp/${location.host}${location.pathname}`}>Open in MetaMask</a>
+            <button className="btn ghost" onClick={() => navigator.clipboard?.writeText(location.href)}>Copy link for Bifrost</button>
+          </>
         )}
-        <button className="btn ghost" onClick={onEcho}>Play free as an Echo</button>
-        <p className="fine">Echo play lets anyone try the prologue and first chapter. Progress is not saved.</p>
+        <p className="fine">You need a NaaNime NFT in your wallet to play. Each character's story travels with its NFT.</p>
         {error && <p className="error">{error}</p>}
       </div>
     </main>

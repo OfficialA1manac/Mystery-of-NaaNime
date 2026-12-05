@@ -9,9 +9,14 @@
 - [x] Screens: title, roster, character home (art/story/stats/lore), prologue, reader, turning point
 - [x] Unit tests + e2e play-through on a phone viewport against a local chain
 
+## v0.2 (done)
+- [x] Wallet + NFT required to play; Echo removed; founder Creator preview until the contract is deployed
+- [x] Cinematic player: camera shots, animated sets (gatehouse, harbour, clock shop, sky, margin), cut-outs with power FX, subtitles, timed decisions, remember notices, title + ending cards, procedural score
+- [x] Cinematic prologue; chapters re-staged; tests for staging; e2e covers gate, preview, both chapters, on-chain sale handoff
+- [x] GitHub Pages deploy + CI workflow
+
 ## Next
 - [ ] Creator: rewrite/approve DRAFT prologues + Chapter 0s; sync new characters as they're finished
-- [ ] Hosting: make repo public + GitHub Pages, or Cloudflare Pages (free, private repo OK)
 - [ ] Save server (free tier): wallet-signed saves keyed by token, ownerOf check, so progress follows the NFT across devices
 - [ ] AI narrator for side chapters (canon prompt + output validation against the engine schema)
 - [ ] Arc I "The Breach" chapters + shared arc events
