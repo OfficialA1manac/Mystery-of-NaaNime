@@ -21,7 +21,7 @@ describe('content', () => {
       expect(c.prologue).toHaveLength(3);
       expect(chapterById(c.firstChapter)?.characterId).toBe(c.id);
       expect(c.turningPoints.length).toBeGreaterThan(0);
-      expect(c.art.html).toMatch(/art\.html$/);
+      expect(c.art.cutout).toMatch(/cutout\.png$/);
     }
   });
   it.each(CHAPTERS.map(c => [c.id, c]))('chapter %s lints clean', (_id, ch) => {

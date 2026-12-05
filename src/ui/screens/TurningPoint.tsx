@@ -1,6 +1,6 @@
 import { recap, takeTurningPoint } from '../../engine/engine';
 import type { SaveState } from '../../engine/types';
-import { ArtFrame } from '../components/ArtFrame';
+import { Stage } from '../scene/Stage';
 import type { Play } from '../App';
 
 const short = (a: string) => (a.startsWith('0x') ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
@@ -9,7 +9,7 @@ export function TurningPointScreen({ play, onSave }: { play: Play; onSave: (s: S
   const { ch, save } = play;
   return (
     <main className="screen reader" style={{ ['--hue' as string]: ch.hue }}>
-      <ArtFrame src={ch.art.html} state="second" title={ch.title} className="stage" interactive={false} />
+      <div className="stage hero-scene"><Stage scene={{ set: 'margin', shot: 'wide', cast: [] }} /></div>
       <div className="page">
         <p className="eyebrow">New owner · Turning Point</p>
         <h2>{ch.title} is yours now.</h2>

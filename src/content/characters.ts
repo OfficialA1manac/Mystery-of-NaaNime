@@ -12,6 +12,8 @@ const GAME: Record<string, GameSide> = {
     home: 'Minamisato · The Gatehouse',
     tagline: 'Every crossing into Kanon passes through his eyes.',
     hue: 205,
+    sigil: 'star',
+    homeSet: 'gatehouse',
     powers: [
       { id: 'time', name: 'Sapphire Gate', summary: 'Stop, rewind or read time. Costs fatigue.' },
       { id: 'rewrite', name: 'Violet Ascension', summary: 'Turn anything into fiction or fact. Costs a memory.' },
@@ -57,6 +59,8 @@ const GAME: Record<string, GameSide> = {
     home: "Emi's unfinished book · Kanon",
     tagline: 'She crosses between stories without asking the gate.',
     hue: 45,
+    sigil: 'spiral',
+    homeSet: 'clockshop',
     powers: [
       { id: 'gravity', name: 'Gravity Field', summary: 'Stones rise and orbit her: shield and weapon at once.' },
       { id: 'fold', name: 'Fold', summary: 'Teleport by folding space. Every jump leaves an Echo.' },
@@ -102,7 +106,7 @@ const GAME: Record<string, GameSide> = {
 
 interface Synced {
   collection: { name: string; symbol: string; editionsPerCharacter: number; totalCharacters: number; founder: string; site: string; contract: { chainId: number; address: string } | null };
-  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { html: string; png: string; cutout: string | null }; rocks: string[]; tokenIds: number[] }[];
+  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { cutout: string | null }; rocks: string[]; tokenIds: number[] }[];
 }
 const collection = raw as unknown as Synced;
 

@@ -1,17 +1,16 @@
 // Prologue as a cinematic: the character in close-up, the question as their inner voice, three answers.
 import { useEffect, useState } from 'react';
 import { answerPrologue } from '../../engine/engine';
-import type { SaveState, SetId } from '../../engine/types';
+import type { SaveState } from '../../engine/types';
 import { Stage } from '../scene/Stage';
 import { playAmbience, sfx } from '../scene/audio';
 import type { Play } from '../App';
 
-const HOME_SET: Record<string, SetId> = { 'kurogane-rai': 'gatehouse', 'amane-sora': 'clockshop' };
 
 export function Prologue({ play, onSave, onDone }: { play: Play; onSave: (s: SaveState) => Promise<void>; onDone: () => void }) {
   const { ch, save } = play;
   const q = ch.prologue[save.prologueIndex];
-  const set = HOME_SET[ch.id] ?? 'margin';
+  const set = ch.homeSet;
   const [shown, setShown] = useState(false);
   useEffect(() => { playAmbience(set); }, [set]);
   useEffect(() => { setShown(false); const t = setTimeout(() => { setShown(true); sfx.choicesAppear(); }, 900); return () => clearTimeout(t); }, [save.prologueIndex]);

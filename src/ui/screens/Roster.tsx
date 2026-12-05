@@ -1,4 +1,5 @@
 import { byId, COLLECTION } from '../../content/characters';
+import { Sigil } from '../components/Sigil';
 
 export interface Slot { characterId: string; edition: number; tokenId?: number; preview?: boolean }
 
@@ -35,7 +36,7 @@ function Card({ s, onOpen }: { s: Slot; onOpen: (s: Slot) => void }) {
   const c = byId(s.characterId);
   return (
     <button className="card" style={{ ['--hue' as string]: c.hue }} onClick={() => onOpen(s)}>
-      <img src={c.art.png} alt={`${c.title} — ${c.name}`} loading="lazy" />
+      <div className="emblem"><Sigil kind={c.sigil} hue={c.hue} size={72} /><span className="num">#{String(c.number).padStart(3, '0')}</span></div>
       <div className="card-body">
         <span className={`pill ${c.rarity.toLowerCase()}`}>{c.rarity}{c.origin ? ' · Origin' : ''}</span>
         <b>{c.title}</b>

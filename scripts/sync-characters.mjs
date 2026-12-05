@@ -3,8 +3,8 @@
 //
 // Writes:
 //   src/content/collection.json        character data + collection/contract settings (generated, do not edit)
-//   public/characters/<NNN-slug>/      art.html (live NFT art, + a message listener so the game can drive it),
-//                                      portrait.jpg (1024). The 12 MB wallet GIFs stay in the collection.
+//   public/characters/<NNN-slug>/      cutout.png (+ rock sprites) used only inside story scenes.
+//                                      NFT images (art page, GIF, stills) are never shown in menus, so they aren't copied.
 // The game never writes back into the collection repo.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -18,8 +18,6 @@ if (!existsSync(join(COL, 'release.json'))) { console.error(`not a NaaNime-Colle
 const rel = JSON.parse(readFileSync(join(COL, 'release.json'), 'utf8'));
 const C = rel.collection;
 
-// Lets the game set the art state (rest / power / second) — the NFT file itself stays untouched.
-const BRIDGE = `<style>#hint{display:none!important}</style><script>addEventListener('message',function(e){var d=e.data||{};if(d.naanime==='level'&&typeof setLevel==='function')setLevel(d.level);if(d.naanime==='double'&&typeof double==='function')double();if(d.naanime==='single'&&typeof single==='function')single();});</script>`;
 
 const characters = [];
 for (const r of rel.releases) {
@@ -27,10 +25,6 @@ for (const r of rel.releases) {
   const ch = JSON.parse(readFileSync(join(COL, 'characters', `${stem}.json`), 'utf8'));
   const out = join(ROOT, 'public', 'characters', stem);
   rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
-  const html = readFileSync(join(COL, 'docs', 'media', `${stem}.html`), 'utf8');
-  writeFileSync(join(out, 'art.html'), html.replace('</body>', BRIDGE + '</body>'));
-  // 1024 portrait for cards (the 2048 still is more than a phone needs)
-  execFileSync('python3', ['-c', `from PIL import Image; Image.open(r'${join(COL, 'docs', 'media', `${stem}.png`)}').convert('RGB').resize((1024,1024), Image.LANCZOS).save(r'${join(out, 'portrait.jpg')}', quality=88)`]);
   // Transparent full-body cut-out for cinematic scenes, from the render sources (x8 art + figure matte).
   const SRC = { 'kurogane-rai': ['x8_eyes.png', 'matte.png'], 'amane-sora': ['x8_ink.png', 'rocks-x8/matte.png'] }[r.slug];
   let cutout = null;
@@ -58,7 +52,7 @@ for i, p in enumerate(j['props'][:6]):
   characters.push({
     id: r.slug, number: r.number, stem, title: r.title, name: r.name, rarity: r.rarity, origin: !!r.origin,
     lore: ch.lore, abilities: ch.abilities, stats: ch.stats,
-    art: { html: `characters/${stem}/art.html`, png: `characters/${stem}/portrait.jpg`, cutout },
+    art: { cutout },
     rocks: existsSync(join(out, 'rock0.png')) ? Array.from({ length: 6 }, (_, i) => `characters/${stem}/rock${i}.png`).filter((_, i) => existsSync(join(out, `rock${i}.png`))) : [],
     tokenIds: Array.from({ length: C.editionsPerCharacter }, (_, i) => (r.number - 1) * C.editionsPerCharacter + i + 1),
   });

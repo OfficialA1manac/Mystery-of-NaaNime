@@ -116,9 +116,12 @@ export interface CharacterDef {
   prologue: PrologueQuestion[];
   turningPoints: TurningPoint[];
   firstChapter: string;
-  art: { html: string; png: string; cutout: string | null };
+  /** Full-body cut-out used only inside story scenes. */
+  art: { cutout: string | null };
   rocks?: string[];
   hue: number;                 // UI accent hue
+  sigil: 'star' | 'spiral' | string;   // pupil sigil, drawn as the character's emblem in menus
+  homeSet: SetId;              // backdrop for the character's menu and prologue
 }
 
 export interface LogEntry {

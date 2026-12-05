@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { canStart, recap } from '../../engine/engine';
 import { chaptersFor } from '../../content/chapters';
-import { ArtFrame } from '../components/ArtFrame';
+import { Stage } from '../scene/Stage';
+import { Sigil } from '../components/Sigil';
 import { Tracks } from '../components/Tracks';
 import type { Play } from '../App';
 
@@ -20,8 +21,10 @@ export function Home({ play, onBack, onPrologue, onChapter, onResume }: {
     <main className="screen home" style={{ ['--hue' as string]: ch.hue }}>
       <header className="bar"><button className="link" onClick={onBack}>← Characters</button>
         <span className="chip">{preview ? 'Creator preview' : `Edition ${save.edition}/3`}</span></header>
-      <ArtFrame src={ch.art.html} title={`${ch.title} — live art`} className="hero" />
-      <p className="tap-hint">Tap the art to power up · double-tap for the second power</p>
+      <div className="hero-scene">
+        <Stage scene={{ set: ch.homeSet, shot: 'wide', cast: [] }} />
+        <div className="hero-emblem"><Sigil kind={ch.sigil} hue={ch.hue} size={84} /></div>
+      </div>
       <div className="namecard">
         <span className={`pill ${ch.rarity.toLowerCase()}`}>{ch.rarity}{ch.origin ? ' · Origin' : ''}</span>
         <h1>{ch.title}</h1>

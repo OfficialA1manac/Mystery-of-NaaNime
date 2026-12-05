@@ -1,5 +1,5 @@
 import type { WalletInfo } from '../../chain/chain';
-import { CHARACTERS } from '../../content/characters';
+import { Stage } from '../scene/Stage';
 import { GAME_TITLE } from '../App';
 
 export function Title({ wallets, busy, error, onConnect }: {
@@ -8,9 +8,7 @@ export function Title({ wallets, busy, error, onConnect }: {
 }) {
   return (
     <main className="title-screen">
-      <div className="title-art">
-        {CHARACTERS.slice(0, 2).map(c => <img key={c.id} src={c.art.png} alt={`${c.title} — ${c.name}`} />)}
-      </div>
+      <div className="title-bg"><Stage scene={{ set: 'gatehouse', shot: 'wide', cast: [] }} /></div>
       <div className="title-copy">
         <p className="eyebrow">Season 1 · The Missing Page</p>
         <h1>{GAME_TITLE}</h1>

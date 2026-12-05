@@ -32,6 +32,16 @@ h1, h2, h3 { margin: .2em 0; line-height: 1.2; }
 .wicon { width: 22px; height: 22px; border-radius: 6px; }
 
 /* title */
+.title-bg { position: fixed; inset: 0; max-width: 560px; margin: 0 auto; z-index: 0; }
+.title-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(11,13,20,.75) 62%, var(--bg)); }
+.title-screen > :not(.title-bg) { position: relative; z-index: 1; }
+.title-screen .title-copy { margin-top: 44dvh; }
+.emblem { position: relative; aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, hsl(var(--hue) 70% 30% / .55), #0a0d16 70%); }
+.emblem .num { position: absolute; bottom: 8px; right: 10px; font-size: 12px; color: rgba(255,255,255,.5); letter-spacing: .1em; }
+.hero-scene { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: #000; }
+.hero-scene .stage-cine { position: absolute; inset: 0; }
+.hero-emblem { position: absolute; inset: 0; display: grid; place-items: center; filter: drop-shadow(0 0 18px hsl(var(--hue) 95% 60% / .6)); }
+.stage.hero-scene { position: sticky; top: 0; border-radius: 0 0 22px 22px; aspect-ratio: 1 / .78; }
 .title-screen { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 20px 28px; }
 .title-art { display: flex; justify-content: center; gap: 0; margin: 0 -20px; height: 46dvh; overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
