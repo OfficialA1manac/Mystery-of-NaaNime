@@ -5,10 +5,11 @@ import type { ArtState, CastMember, Scene, Shot } from '../../engine/types';
 import { byId } from '../../content/characters';
 import { drawSet } from './backdrop';
 
-const POS = { left: 0.3, center: 0.5, right: 0.7 } as const;
+const POS = { left: 0.27, center: 0.5, right: 0.73 } as const;
 const SCALE: Record<Shot, number> = { wide: 1, medium: 1.75, close: 2.9 };
 const FLOOR = 0.9;      // feet line, fraction of stage height
-const CHAR_H = 0.7;     // character height in a wide shot, fraction of stage height
+const CHAR_H = 0.7;     // character height in a wide shot, fraction of stage height (solo)
+const DUO_H = 0.6;      // two characters share the frame: a little smaller so neither is cut off
 const SECOND_HUE: Record<string, number> = { 'kurogane-rai': 268, 'amane-sora': 30 };
 
 export function Stage({ scene, running = false }: { scene: Scene; running?: boolean }) {
@@ -42,10 +43,12 @@ export function Stage({ scene, running = false }: { scene: Scene; running?: bool
   const cast = scene.cast ?? [];
   const shot = scene.shot ?? 'wide';
   const s = SCALE[shot];
-  const focus = cast.find(c => c.id === scene.focus) ?? (shot === 'wide' ? null : cast[0]);
+  // a wide shot frames everyone, centred; medium and close shots frame the focus character
+  const focus = shot === 'wide' ? null : cast.find(c => c.id === scene.focus) ?? cast[0];
   const fx = focus ? POS[focus.pos ?? 'center'] : 0.5;
-  const charTop = FLOOR - CHAR_H;
-  const fy = shot === 'wide' ? 0.52 : shot === 'medium' ? charTop + CHAR_H * 0.3 : charTop + CHAR_H * 0.1;
+  const H = cast.length > 1 ? DUO_H : CHAR_H;
+  const charTop = FLOOR - H;
+  const fy = shot === 'wide' ? 0.52 : shot === 'medium' ? charTop + H * 0.3 : charTop + H * 0.1;
   const tx = size.w * (0.5 - fx * s), ty = size.h * (0.42 - fy * s);
   const bg = 1 + (s - 1) * 0.18; // backdrop moves less than the cast: parallax
 
@@ -56,7 +59,7 @@ export function Stage({ scene, running = false }: { scene: Scene; running?: bool
       </div>
       <div className="cam drift">
         <div className="cam" style={{ transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
-          {cast.map(m => <Actor key={m.id} m={m} w={size.w} h={size.h} />)}
+          {cast.map(m => <Actor key={m.id} m={m} w={size.w} h={size.h} ch_h={h_px(size.h, H)} />)}
         </div>
       </div>
       <div className="vignette" />
@@ -64,15 +67,16 @@ export function Stage({ scene, running = false }: { scene: Scene; running?: bool
   );
 }
 
-function Actor({ m, w, h }: { m: CastMember; w: number; h: number }) {
+const h_px = (h: number, frac: number) => h * frac;
+
+function Actor({ m, w, h, ch_h }: { m: CastMember; w: number; h: number; ch_h: number }) {
   const ch = byId(m.id);
   const state: ArtState = m.state ?? 'rest';
-  const ch_h = h * CHAR_H;
   const left = w * POS[m.pos ?? 'center'];
   const hue = state === 'second' ? SECOND_HUE[m.id] ?? ch.hue : ch.hue;
   if (!ch?.art.cutout) return null;
   return (
-    <div className={`actor ${state}`} style={{ left, top: h * (FLOOR - CHAR_H), height: ch_h, ['--aura' as string]: `hsl(${hue} 100% 62%)` }}>
+    <div className={`actor ${state}`} style={{ left, top: h * FLOOR - ch_h, height: ch_h, ['--aura' as string]: `hsl(${hue} 100% 62%)` }}>
       <div className="aura" />
       {state === 'second' && m.id === 'amane-sora' && <>
         <img className="ghost g1" src={ch.art.cutout} alt="" />
