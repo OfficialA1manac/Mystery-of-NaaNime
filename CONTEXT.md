@@ -4,7 +4,7 @@
 - Separate repo `OfficialA1manac/Mystery-of-NaaNime` (private). Game title in UI: "NaaNime's Adversarial Evolution".
 - Play gate: **must connect a wallet holding a NaaNime NFT** (no Echo mode). Before the contract is deployed, the founder wallet gets a Creator preview of every character.
 - Presentation: **cinematic** (TLOU-style): scenes play out beat by beat with camera shots (wide/medium/close), procedural animated sets, full-body cut-outs with power effects, subtitles, WebAudio score/ambience, timed decisions where silence is the default, "X will remember that." notices.
-- Hosting: GitHub Pages (repo public) — https://officiala1manac.github.io/Mystery-of-NaaNime/ — CI builds + publishes gh-pages on every push to main.
+- Hosting: GitHub Pages (repo public) — https://officiala1manac.github.io/Mystery-of-NaaNime/ — Deploy with `npm run deploy` (tests, builds, force-pushes dist to gh-pages). GitHub Actions is blocked by an account billing lock, so the workflow is manual-only for now.
 - Narration: **hybrid** — creator writes main arcs/key choices; an AI narrator writes side chapters inside canon (not built yet; `Chapter.kind: 'side'` reserved).
 - Editions: **separate stories** — each token id has its own save.
 - Platform: **web app first, installable (PWA)**; store apps later from the same code (Capacitor).

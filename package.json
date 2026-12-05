@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "sync-characters": "node scripts/sync-characters.mjs"
+    "sync-characters": "node scripts/sync-characters.mjs",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "dependencies": {
     "ethers": "^6.17.0",

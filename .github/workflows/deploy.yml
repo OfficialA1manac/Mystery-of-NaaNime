@@ -1,8 +1,8 @@
-# Build the game and publish it to GitHub Pages (gh-pages branch) on every push to main. Free for public repos.
+# Build the game and publish it to GitHub Pages (gh-pages branch). Manual for now: GitHub Actions can't run on
+# this account until its billing lock is cleared. Until then deploy with `npm run deploy` (scripts/deploy-pages.sh).
+# Once Actions works, add `push: branches: [main]` back under `on:` to deploy on every push.
 name: Deploy game
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
