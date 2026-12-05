@@ -1,0 +1,132 @@
+{
+  "generatedFrom": "OfficialA1manac/NaaNime-Collection release.json",
+  "collection": {
+    "name": "NaaNime",
+    "symbol": "NAANIME",
+    "editionsPerCharacter": 3,
+    "totalCharacters": 100,
+    "founder": "0x78993B71051de91C2D2595BC3475F07748927dc0",
+    "site": "https://officiala1manac.github.io/NaaNime-Collection/",
+    "contract": null
+  },
+  "characters": [
+    {
+      "id": "kurogane-rai",
+      "number": 1,
+      "stem": "001-kurogane-rai",
+      "title": "The Fool",
+      "name": "Kurogane Rai",
+      "rarity": "Mythic",
+      "origin": true,
+      "lore": "Kurogane Rai grew up above his father's clock shop in a foggy harbour town, until the winter he turned seventeen and came home to a silent house: every clock stopped, his family gone. He never learned whether they left him — or whether his power wrote them out of the story. The five points of the black stars in his eyes are gates: Past, Present, Future, Fiction and Fact. He can stop and rewind time, and declare anything fiction or non-fiction — but every rewrite costs him a memory. Now the NaaNime timeline is opening, every story that enters passes through his gates, and the one they call The Fool still doesn't know who he is meant to be.",
+      "abilities": [
+        {
+          "name": "Sapphire Gate",
+          "type": "Form (tap)",
+          "text": "Time Control: stop time (Stillpoint), rewind seven seconds (Rewind Ledger), read possible futures (Foresight), move faster than time (Hourglass Step)."
+        },
+        {
+          "name": "Violet Ascension",
+          "type": "Second Form (double-tap)",
+          "text": "Fiction / Non-Fiction: unmake what is real or make the imagined real. Every rewrite costs a memory."
+        },
+        {
+          "name": "Stillpoint",
+          "type": "Time",
+          "text": "Stops time around him for a few heartbeats."
+        },
+        {
+          "name": "Rewind Ledger",
+          "type": "Time",
+          "text": "Rewinds a small event up to seven seconds, once per hour."
+        },
+        {
+          "name": "Foresight",
+          "type": "Time",
+          "text": "Sees probable futures as branching starlight."
+        },
+        {
+          "name": "Gate Zero",
+          "type": "Ultimate",
+          "text": "Opens all five gates at once to undo a single event. Used once. He does not remember the cost."
+        }
+      ],
+      "stats": {
+        "Time Control": 96,
+        "Reality Rewrite": 99,
+        "Intellect": 94,
+        "Speed": 85,
+        "Defense": 70,
+        "Stamina": 58
+      },
+      "art": {
+        "html": "characters/001-kurogane-rai/art.html",
+        "png": "characters/001-kurogane-rai/portrait.jpg"
+      },
+      "tokenIds": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "amane-sora",
+      "number": 2,
+      "stem": "002-amane-sora",
+      "title": "The Wonderer",
+      "name": "Amane Sora",
+      "rarity": "Legendary",
+      "origin": false,
+      "lore": "Amane Sora woke on the floor of an empty clock shop the night the Kurogane family vanished, holding a torn page and no memory of anything before. She is the girl from an unfinished children's book — the girl who could fall upward — made real by Rai's first uncontrolled rewrite, though she doesn't know it. She bends gravity, lifting stones to orbit her on rings of gold light, and folds space to teleport anywhere she can see — the only one who can slip between stories without passing through the GateKeeper's gates. Every jump leaves an echo. She is searching for the Author whose handwriting is on her page.",
+      "abilities": [
+        {
+          "name": "Gravity Field",
+          "type": "Form (tap)",
+          "text": "Orbit: stones lift from the ground and circle her on rings of gold light — shield and ammunition at once."
+        },
+        {
+          "name": "Fold",
+          "type": "Second Form (double-tap)",
+          "text": "Blink: three teleports in a heartbeat, leaving orange gravity echoes behind."
+        },
+        {
+          "name": "Featherfall",
+          "type": "Gravity",
+          "text": "Makes herself or anyone she touches weightless."
+        },
+        {
+          "name": "Upfall",
+          "type": "Gravity",
+          "text": "Flips which way is down for anything she touches — she falls upward."
+        },
+        {
+          "name": "Gate-run",
+          "type": "Teleportation",
+          "text": "Steps between stories without passing through the GateKeeper's gates."
+        },
+        {
+          "name": "Event Horizon",
+          "type": "Ultimate",
+          "text": "Collapses space into one point, pulls everything in, and unfolds it anywhere."
+        }
+      ],
+      "stats": {
+        "Gravity": 95,
+        "Teleportation": 98,
+        "Speed": 97,
+        "Intellect": 78,
+        "Defense": 66,
+        "Stamina": 72
+      },
+      "art": {
+        "html": "characters/002-amane-sora/art.html",
+        "png": "characters/002-amane-sora/portrait.jpg"
+      },
+      "tokenIds": [
+        4,
+        5,
+        6
+      ]
+    }
+  ]
+}
