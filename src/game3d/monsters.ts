@@ -122,7 +122,7 @@ class Kit {
 
 // ---- Typist ------------------------------------------------------------------------------------------
 function typist(): Monster {
-  const k = new Kit(), F = -0.95, cloth = surfaces.cloth();
+  const k = new Kit(), F = -0.95;
   const coatM = k.phys({ color: 0xe4dfd2, roughness: 0.92, sheen: 0.7, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide });
   // the coat: a lathe left open at the front, hem torn
   const prof = [[0.02, 1.6], [0.14, 1.58], [0.25, 1.52], [0.28, 1.38], [0.25, 1.12], [0.27, 0.88], [0.33, 0.5], [0.41, 0.16], [0.46, 0]].map(([r, y]) => new THREE.Vector2(r, y + F));
