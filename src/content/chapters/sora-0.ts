@@ -4,24 +4,14 @@ import type { Chapter } from '../../engine/types';
 const RAI = 'kurogane-rai', SORA = 'amane-sora';
 
 export const sora0: Chapter = {
-  id: 'sora-0', characterId: SORA, title: 'The Girl Who Fell Upward', arc: 'Chapter 0', kind: 'written', start: 'wake',
+  id: 'sora-0', characterId: SORA, title: 'The Girl Who Fell Upward', arc: 'Chapter 0', kind: 'written', start: 'stones',
   nodes: {
-    wake: {
-      id: 'wake', art: 'rest',
-      scene: { set: 'clockshop', shot: 'wide', cast: [{ id: SORA, pos: 'center' }] },
-      text: [
-        '{{name}} wakes on a wooden floor.',
-        'She doesn\'t remember falling asleep. There was nothing before this to fall asleep from.',
-        'Clocks on every wall, all stopped at the same minute. In her hand, a torn page. The torn edge is still warm.',
-      ],
-      next: 'stones',
-    },
     stones: {
       id: 'stones', art: 'power',
       scene: { set: 'clockshop', shot: 'medium', cast: [{ id: SORA, pos: 'center', state: 'power' }], focus: SORA },
       text: [
-        'When she stands, the broken chimney stones stand with her.',
-        'It doesn\'t feel like a power. It feels like remembering how to breathe.',
+        '{{name}} wakes on a wooden floor, a torn page in her hand. Every clock on the wall is stopped at 3:12.',
+        'When she stands, the broken chimney stones stand with her. It feels like remembering how to breathe.',
       ],
       play: {
         zone: 'clockshop', objective: 'Get your bearings. The stones answer to you.',

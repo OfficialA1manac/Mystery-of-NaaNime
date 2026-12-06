@@ -106,7 +106,7 @@ const GAME: Record<string, GameSide> = {
 
 interface Synced {
   collection: { name: string; symbol: string; editionsPerCharacter: number; totalCharacters: number; founder: string; site: string; contract: { chainId: number; address: string } | null };
-  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { cutout: string | null }; rocks: string[]; tokenIds: number[] }[];
+  characters: { id: string; number: number; stem: string; title: string; name: string; rarity: string; origin: boolean; lore: string; stats: Record<string, number>; art: { cutout: string | null; back?: string | null }; rocks: string[]; tokenIds: number[] }[];
 }
 const collection = raw as unknown as Synced;
 

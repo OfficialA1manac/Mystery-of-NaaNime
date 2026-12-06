@@ -14,6 +14,12 @@
 - Editions: **separate stories** — each token id has its own save.
 - Platform: **web app first, installable (PWA)**; store apps later from the same code (Capacitor).
 
+- **v0.4 (Dec 6): "load instantly, 1P with 3P option, TLOU/GTA-style play"**
+  - Tap a character → you're in their 3D world at once (HUD paints first; the world builds the next task). Prologue = inner-voice questions over the live world; chapters open playable (Rai `feel`, Sora `stones`); the next chapter starts on its own. No character home screen; the pause menu (❚❚ / Esc) holds camera, sound, choices so far, lore, save & quit.
+  - One persistent `World` (one WebGL renderer) per session (`GameSession`); every zone the character visits is built + shader-compiled in the background (`prewarm`), so scene changes don't hitch. Adaptive DPR/quality (bloom on high) held near 60 fps; GPU sea + rain; image-based lighting; no per-frame allocations; coalesced pointer events for look.
+  - Camera: 1P default, 3P over-the-shoulder (button `1P/3P`, key V) using the character's generated back sprite.
+  - Play: sprint (stick past its rim / Shift), crouch (C), Redactor vision cones + awareness, stealth takedown from behind, aim assist, GTA-style waypoints with distance on objectives, TLOU-style beacons, Clue/Spotted/Takedown toasts. `?fps` shows the frame readout.
+
 ## Architecture
 - Vite + React + TS, static build (`base: './'`), no backend yet.
 - `src/engine/` pure story engine (types, engine, save stores). Fully unit-tested.
@@ -29,5 +35,6 @@
 - Arc I chapters; shared arc events; hosting (free GitHub Pages needs the repo public, or Cloudflare Pages free on a private repo).
 
 ## Verified
+- v0.4: 17 unit tests + e2e-fp (instant start, sprint, 1P↔3P, crouch, takedown, both chapters, pause) ALL PASSED; click → prologue painted in 2 ms.
 - 16 unit tests (+1 live-chain test with env vars) — every chapter path ends.
 - e2e on 390×844: connect → owned tokens read on-chain → prologue → Chapter 0 end → token transferred on-chain → buyer gets Turning Point + recap and continues → Echo. ALL PASSED.

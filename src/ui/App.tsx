@@ -1,22 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CHARACTERS, COLLECTION, byId, characterOfToken } from '../content/characters';
-import { chapterById } from '../content/chapters';
-import { claim, newSave, startChapter } from '../engine/engine';
+import { claim, newSave } from '../engine/engine';
 import { LocalSaveStore, safeStorage } from '../engine/save';
 import type { CharacterDef, SaveState } from '../engine/types';
 import { connect, contractFromConfig, discoverWallets, ownedTokens, tokenKey, type WalletInfo } from '../chain/chain';
 import { Title } from './screens/Title';
 import { Roster, type Slot } from './screens/Roster';
-import { Home } from './screens/Home';
-import { Prologue } from './screens/Prologue';
-import { TurningPointScreen } from './screens/TurningPoint';
-import { ChapterPlayer } from './screens/ChapterPlayer';
+import { GameSession } from './screens/GameSession';
 import { unlockAudio } from './scene/audio';
 
 export const GAME_TITLE = "NaaNime's Adversarial Evolution";
 
 export interface Play { ch: CharacterDef; save: SaveState; preview: boolean; tokenId?: number; isNewOwner: boolean }
-type Screen = 'title' | 'roster' | 'home' | 'prologue' | 'turning' | 'reader';
+type Screen = 'title' | 'roster' | 'game';
 
 const local = new LocalSaveStore(safeStorage());
 
@@ -29,7 +25,6 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
-  const [reading, setReading] = useState<string | null>(null);
 
   useEffect(() => { discoverWallets().then(setWallets); }, []);
 
@@ -66,7 +61,7 @@ export function App() {
     const c = claim(save, owner); save = c.save;
     await local.save(save);
     setPlay({ ch, save, preview: !!slot.preview, tokenId: slot.tokenId, isNewOwner: c.isNewOwner });
-    setScreen(save.phase === 'turning-point' ? 'turning' : 'home');
+    setScreen('game');
   }
 
   const slots: Slot[] = useMemo(() => {
@@ -82,20 +77,8 @@ export function App() {
       {screen === 'roster' && (
         <Roster slots={slots} address={address} contractReady={!!contract} preview={preview} onOpen={open} onBack={() => { setAddress(null); setOwned(null); setScreen('title'); }} />
       )}
-      {play && screen === 'home' && (
-        <Home play={play} onBack={() => { setPlay(null); setScreen('roster'); }}
-          onPrologue={() => { unlockAudio(); setScreen('prologue'); }}
-          onChapter={async id => { unlockAudio(); await update(startChapter(play.save, chapterById(id)!, play.ch)); setReading(id); setScreen('reader'); }}
-          onResume={() => { unlockAudio(); setReading(play.save.chapter); setScreen('reader'); }} />
-      )}
-      {play && screen === 'prologue' && (
-        <Prologue play={play} onSave={update} onDone={() => setScreen('home')} />
-      )}
-      {play && screen === 'turning' && (
-        <TurningPointScreen play={play} onSave={async s => { await update(s); setScreen('home'); }} />
-      )}
-      {play && screen === 'reader' && reading && (
-        <ChapterPlayer play={play} chapter={chapterById(reading)!} onSave={update} onLeave={() => { setReading(null); setScreen('home'); }} />
+      {play && screen === 'game' && (
+        <GameSession play={play} onSave={update} onExit={() => { setPlay(null); setScreen('roster'); }} />
       )}
     </div>
   );

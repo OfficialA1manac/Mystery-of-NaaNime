@@ -5,25 +5,14 @@ import type { Chapter } from '../../engine/types';
 const RAI = 'kurogane-rai', SORA = 'amane-sora';
 
 export const rai0: Chapter = {
-  id: 'rai-0', characterId: RAI, title: 'The Light That Counts Crossings', arc: 'Chapter 0', kind: 'written', start: 'gatehouse',
+  id: 'rai-0', characterId: RAI, title: 'The Light That Counts Crossings', arc: 'Chapter 0', kind: 'written', start: 'feel',
   nodes: {
-    gatehouse: {
-      id: 'gatehouse', art: 'rest',
-      scene: { set: 'gatehouse', shot: 'wide', cast: [{ id: RAI, pos: 'center' }] },
-      text: [
-        'The Gatehouse never sleeps. So neither does {{name}}.',
-        'Every story that crosses into Kanon passes through the lighthouse beam. He feels each one land, like a coin dropped into a jar.',
-        'Tonight the jar is quiet.',
-      ],
-      next: 'feel',
-    },
     feel: {
       id: 'feel', art: 'rest',
-      scene: { set: 'gatehouse', shot: 'close', focus: RAI },
+      scene: { set: 'gatehouse', shot: 'close', cast: [{ id: RAI, pos: 'center' }], focus: RAI },
       text: [
-        '3:12 a.m.',
-        'Something crosses that never touched the light at all.',
-        '[Rai] …That\'s not possible.',
+        'The Gatehouse never sleeps. So neither does {{name}}.',
+        'Every story that crosses into Kanon passes through this light. 3:12 a.m. — something just crossed without touching it.',
       ],
       play: {
         zone: 'gatehouse', objective: 'Something crossed without the light. Decide how to follow it.',

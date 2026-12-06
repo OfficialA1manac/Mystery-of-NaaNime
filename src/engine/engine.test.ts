@@ -83,7 +83,7 @@ describe('engine', () => {
   it('conditions gate choices', () => {
     const ch = chapterById('rai-0')!;
     let s = startChapter(throughPrologue(newSave(rai, 'k', 1, A, 0), 1), ch, rai, 1);
-    s = advance(s, ch, rai); s = choose(s, ch, rai, 'go-now'); s = choose(s, ch, rai, 'enter');
+    s = choose(s, ch, rai, 'go-now'); s = choose(s, ch, rai, 'enter');
     expect(visibleChoices(s, ch.nodes.shop).map(c => c.id)).toContain('stop');
     const guardian = apply(s, [{ stat: 'alignment', set: -80 }]);
     expect(visibleChoices(guardian, ch.nodes.shop).map(c => c.id)).not.toContain('stop');
@@ -137,10 +137,8 @@ describe('staging', () => {
   it('carries scene fields over, applies the node art to the playable character, resets clocks on a new set', async () => {
     const { resolveScene, parseBeat } = await import('./engine');
     const ch = chapterById('rai-0')!;
-    let sc = resolveScene(null, ch.nodes.gatehouse, 'kurogane-rai');
-    expect(sc).toMatchObject({ set: 'gatehouse', shot: 'wide' });
-    sc = resolveScene(sc, ch.nodes.feel, 'kurogane-rai');
-    expect(sc.shot).toBe('close');
+    let sc = resolveScene(null, ch.nodes.feel, 'kurogane-rai');
+    expect(sc).toMatchObject({ set: 'gatehouse', shot: 'close' });
     expect(sc.cast?.map(c => c.id)).toEqual(['kurogane-rai']);
     sc = resolveScene(sc, ch.nodes.redactor, 'kurogane-rai');
     expect(sc.clocks).toBe('running');

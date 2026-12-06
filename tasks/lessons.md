@@ -7,3 +7,5 @@
 - Automation taps must fire pointerdown (HUD buttons act on pointerdown, not click).
 - Fast projectiles need swept collision; slow frames skip thin targets.
 - After a fight win the story takes over ~1.4s later: wait for the first-person view to close before checking the next scene.
+- requestAnimationFrame runs before paint: to show UI before heavy work, hop rAF → setTimeout(0).
+- Puppeteer polling stalls while the page's main thread is busy: measure latency inside the page (MutationObserver + rAF), not with waitForSelector timing.

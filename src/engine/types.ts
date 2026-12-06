@@ -153,7 +153,7 @@ export interface CharacterDef {
   turningPoints: TurningPoint[];
   firstChapter: string;
   /** Full-body cut-out used only inside story scenes. */
-  art: { cutout: string | null };
+  art: { cutout: string | null; back?: string | null };
   rocks?: string[];
   hue: number;                 // UI accent hue
   sigil: 'star' | 'spiral' | string;   // pupil sigil, drawn as the character's emblem in menus

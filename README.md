@@ -6,7 +6,8 @@ Season 1: **The Missing Page** (story: `OfficialA1manac/NaaNime-Collection` → 
 
 ## Play
 - **Owners:** open the game in a wallet browser (Bifrost, MetaMask), connect, pick a character you hold.
-- **Everyone else:** "Play free as an Echo" — prologue and Chapter 0 of any released character, nothing saved.
+- Tap your character and you're in their world straight away — first person by default, third person with the `1P/3P` button.
+- Controls (phone): left thumb move (push to the edge to sprint), right thumb look, prompt button to act, Crouch, power buttons. Desktop: WASD, mouse drag, E act, Q/R powers, Space attack, Shift sprint, C crouch, V camera, Esc pause.
 - Installable to the home screen (PWA); works offline after the first visit.
 
 ## How it fits together

@@ -21,6 +21,12 @@
 - [x] Powers in the world (stop time, unwrite, gravity, fold), clues that unlock choices, talking, Redactor fights
 - [x] Chapter 0s restructured into play + cutscene; lint + e2e for both (ALL PASSED), gameplay footage
 
+## v0.4 (done)
+- [x] Persistent World (one renderer), zone prewarm, adaptive DPR/quality, bloom, GPU sea/rain, IBL
+- [x] Instant start: tap character → in-world prologue → chapter opens playable; auto next chapter; pause menu
+- [x] 3P over-shoulder camera with back sprites; sprint, crouch, vision cones, takedowns, waypoints
+- [x] e2e + footage
+
 ## Next
 - [ ] Creator: rewrite/approve DRAFT prologues + Chapter 0s; sync new characters as they're finished
 - [ ] Save server (free tier): wallet-signed saves keyed by token, ownerOf check, so progress follows the NFT across devices

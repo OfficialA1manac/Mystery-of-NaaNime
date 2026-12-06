@@ -60,7 +60,8 @@
         "Stamina": 58
       },
       "art": {
-        "cutout": "characters/001-kurogane-rai/cutout.png"
+        "cutout": "characters/001-kurogane-rai/cutout.png",
+        "back": "characters/001-kurogane-rai/back.png"
       },
       "rocks": [],
       "tokenIds": [
@@ -119,7 +120,8 @@
         "Stamina": 72
       },
       "art": {
-        "cutout": "characters/002-amane-sora/cutout.png"
+        "cutout": "characters/002-amane-sora/cutout.png",
+        "back": "characters/002-amane-sora/back.png"
       },
       "rocks": [
         "characters/002-amane-sora/rock0.png",

@@ -15,6 +15,8 @@ export interface Zone {
   interactables: Record<string, Interactable>;
   background: THREE.Color;
   fog: THREE.Fog | THREE.FogExp2;
+  /** How strongly the image-based environment lights and reflects (0 = none). */
+  envIntensity: number;
   /** `frozen` = time is stopped (Sapphire Gate) — clocks, beams, waves hold still. */
   update(t: number, dt: number, frozen: boolean, running: boolean): void;
 }
@@ -45,15 +47,56 @@ function stars(n: number, radius: number) {
 }
 
 function sea(size: number, y: number) {
-  const g = new THREE.PlaneGeometry(size, size, 60, 60); g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x0a1a2c, roughness: 0.25, metalness: 0.4 }));
+  const g = new THREE.PlaneGeometry(size, size, 120, 120); g.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x0a1a2c, roughness: 0.18, metalness: 0.55 });
+  const time = { value: 0 };
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uTime = time;
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float w1 = sin(position.x * 0.08 + uTime * 0.9) * 0.4, w2 = cos(position.z * 0.06 + uTime * 0.7) * 0.4;
+        transformed.y += w1 + w2;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        objectNormal = normalize(vec3(-0.032 * cos(position.x * 0.08 + uTime * 0.9), 1.0, 0.024 * sin(position.z * 0.06 + uTime * 0.7)));`);
+  };
+  const m = new THREE.Mesh(g, mat);
   m.position.y = y;
-  const base = (g.attributes.position.array as Float32Array).slice();
-  return { mesh: m, update: (t: number) => {
-    const a = g.attributes.position.array as Float32Array;
-    for (let i = 0; i < a.length; i += 3) a[i + 1] = Math.sin(base[i] * 0.08 + t * 0.9) * 0.4 + Math.cos(base[i + 2] * 0.06 + t * 0.7) * 0.4;
-    g.attributes.position.needsUpdate = true; g.computeVertexNormals();
-  } };
+  return { mesh: m, update: (t: number) => { time.value = t; } };
+}
+
+/** Rain as GPU-animated streaks: one draw call, no per-frame CPU updates. */
+function rain(count: number, area: [number, number, number, number], top = 12) {
+  const [x0, x1, z0, z1] = area;
+  const pos = new Float32Array(count * 6), seed = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0), y = Math.random() * top;
+    pos.set([x, y, z, x - 0.02, y - 0.35, z], i * 6); seed[i * 2] = seed[i * 2 + 1] = Math.random();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uTop: { value: top } },
+    vertexShader: `uniform float uTime; uniform float uTop; attribute float seed; varying float vA;
+      void main() { vec3 p = position; p.y = mod(p.y - uTime * (9.0 + seed * 4.0), uTop); vA = 0.25 + 0.3 * seed;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(0.75, 0.82, 0.9, vA); }',
+  });
+  const l = new THREE.LineSegments(g, mat);
+  l.frustumCulled = false;
+  return { mesh: l, update: (t: number) => { mat.uniforms.uTime.value = t; } };
+}
+
+/** Wet asphalt: rough with smooth puddles (roughness map), so lamps and signs reflect. */
+function wetGround() {
+  const el = document.createElement('canvas'); el.width = el.height = 512;
+  const c = el.getContext('2d')!;
+  c.fillStyle = '#c8c8c8'; c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 26; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = 20 + Math.random() * 70; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#101010'); g.addColorStop(1, 'rgba(16,16,16,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * 0.6, Math.random() * 3, 0, Math.PI * 2); c.fill(); }
+  for (let i = 0; i < 4000; i++) { const v = 150 + Math.random() * 90; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+  const t = new THREE.CanvasTexture(el); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 12);
+  return t;
 }
 
 /** The lighthouse beam: a long additive cone that sweeps, plus a five-point star flare at the lamp. */
@@ -111,6 +154,7 @@ function gatehouse(): Zone {
   return {
     id: 'gatehouse', root, colliders, bounds: { minX: -R + 0.5, maxX: R - 0.5, minZ: -R + 0.5, maxZ: R - 0.5 },
     start: [0, 3.2, 0], spots: {}, background: new THREE.Color(0x03060f), fog: new THREE.FogExp2(0x050a16, 0.006),
+    envIntensity: 0.3,
     interactables: { lamp: interact('lamp', lamp, 0.9), logbook: interact('logbook', log, 0.5), photo: interact('photo', photo, 0.4), stairs: interact('stairs', rail, 0.8) },
     update(t, _dt, frozen) { if (!frozen) { b.update(t); s.update(t); } lamp.scale.setScalar(1 + 0.03 * Math.sin(t * 2)); hatchGlow.material.opacity = 0.4 + 0.2 * Math.sin(t * 1.3); },
   };
@@ -122,7 +166,7 @@ function gatehouse(): Zone {
 function harbour(): Zone {
   const root = new THREE.Group(), colliders: THREE.Box3[] = [];
   root.add(new THREE.HemisphereLight(0x5a7a8a, 0x0a1014, 0.8));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 60), new THREE.MeshStandardMaterial({ color: 0x1a232b, roughness: 0.3, metalness: 0.3 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 60), new THREE.MeshStandardMaterial({ color: 0x1c252d, roughness: 1, roughnessMap: wetGround(), metalness: 0.35 }));
   ground.rotation.x = -Math.PI / 2; ground.position.z = -12; root.add(ground);
   const curbM = std(0x2a333b, 0.9);
   box(0.3, 0.15, 60, curbM, -4.2, 0.07, -12, root); box(0.3, 0.15, 60, curbM, 4.2, 0.07, -12, root);
@@ -207,13 +251,15 @@ function harbour(): Zone {
   // the Gatehouse beam sweeping over the strait
   const bm = beam(26, 120); bm.group.position.set(30, 0, -60); root.add(bm.group);
   root.add(stars(300, 300));
+  const rn = rain(2400, [-7, 7, -28, 9]); root.add(rn.mesh);
   return {
     id: 'harbour', root, colliders, bounds: { minX: -3.9, maxX: 3.9, minZ: -26.2, maxZ: 8 },
     start: [0, 6, 0], spots: {}, background: new THREE.Color(0x07111a), fog: new THREE.FogExp2(0x0f1e26, 0.04),
     interactables: { poster: interact('poster', poster, 0.6), phone: interact('phone', booth, 0.9), 'shop-door': interact('shop-door', door, 1.0) },
+    envIntensity: 0.35,
     update(t, _dt, frozen) {
       if (frozen) return;
-      bm.update(t);
+      bm.update(t); rn.update(t);
       fogs.forEach((f, i) => { f.position.x += Math.sin(t * 0.2 + i) * 0.004; });
       lamps.forEach((l, i) => { l.material.opacity = 0.6 + 0.1 * Math.sin(t * 6 + i * 2); });
     },
@@ -280,6 +326,7 @@ function clockshop(): Zone {
     id: 'clockshop', root, colliders, bounds: { minX: -W / 2 + 0.4, maxX: W / 2 - 0.4, minZ: -D / 2 + 0.4, maxZ: D / 2 - 0.4 },
     start: [0, 3.2, 0], spots: { sora: new THREE.Vector3(0, 0, -2.2), rai: new THREE.Vector3(-1.4, 0, 1.6), enemyA: new THREE.Vector3(-2.5, 0, -3), enemyB: new THREE.Vector3(0, 0, -3.3), enemyC: new THREE.Vector3(2.5, 0, -3) },
     background: new THREE.Color(0x140c07), fog: new THREE.Fog(0x1a110a, 9, 22),
+    envIntensity: 0.45,
     interactables: { workbench: interact('workbench', bench, 0.9), bookshelf: interact('bookshelf', shelf, 1.0), clock: interact('clock', bigClock, 0.7), window: interact('window', win, 0.8), stones: interact('stones', stones, 0.8), sora: interact('sora', new THREE.Object3D(), 0.6) },
     update(t, _dt, frozen, running) {
       if (!frozen) {
@@ -324,6 +371,7 @@ function cliff(): Zone {
   return {
     id: 'cliff', root, colliders, bounds: { minX: -12, maxX: 12, minZ: -12, maxZ: 10 },
     start: [0, 6, 0], spots: {}, background: new THREE.Color(0x03060f), fog: new THREE.FogExp2(0x061020, 0.02),
+    envIntensity: 0.3,
     interactables: { beam: interact('beam', beamSpot, 1.2), edge: interact('edge', edge, 1.2) },
     update(t, _dt, frozen) { if (!frozen) { b.update(t); s.update(t); } spotGlow.material.opacity = 0.35 + 0.25 * Math.sin(t * 2); },
   };
