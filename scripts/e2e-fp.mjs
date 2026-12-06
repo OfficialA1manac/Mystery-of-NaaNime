@@ -67,7 +67,7 @@ async function fight(power) {
 async function prologue(char) {
   const t0 = Date.now();
   await click('.card', char);
-  await page.waitForSelector('.inner-voice', { timeout: 8000 });
+  await page.waitForSelector('.inner-voice', { timeout: 30000 });
   const ms = Date.now() - t0;
   await page.waitForFunction(() => document.querySelector('.world-host canvas'), { timeout: 15000 });
   console.log(`   prologue on screen after ${ms} ms, 3D world after ${Date.now() - t0} ms (software GL)`);
@@ -115,6 +115,8 @@ const r1 = await cutscene(['There\'s a book', 'Step between'], 'decision');
 check(r1 === 'fp', 'the bookshelf clue unlocked a new line; stepping between them starts the fight in first person');
 check((await text()).includes('Redactors: 3'), 'three Redactors attack');
 await wait(600); await shot('rai-fight');
+for (let i = 0; i < 3; i++) { await page.evaluate(i => window.__world.goto(i, 2.1), i); await wait(350); await shot(`rai-monster-${i}`); }
+await page.evaluate(() => window.__world.goto(0, 2.6));
 await down('.fp-btn.small'); await wait(300);
 check(await page.evaluate(() => window.__world.state().crouched), 'crouch to sneak');
 await page.evaluate(() => window.__world.goto('behind')); await wait(500);

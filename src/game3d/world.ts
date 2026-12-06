@@ -10,7 +10,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PowerSlot, ZoneId } from '../engine/types';
 import { ZONES, type Zone } from './zones';
-import { glowTexture, redactorTexture } from './textures';
+import { glowTexture } from './textures';
+import { MONSTERS, MONSTER_ORDER, tickMonsters, type Monster } from './monsters';
 
 export interface Companion { id: string; cutout: string; spot: string; hue: number; powered?: boolean }
 export interface ActiveAction { at: string; label: string; power?: PowerSlot; exit?: boolean }
@@ -47,7 +48,7 @@ export interface Input { moveX: number; moveY: number; lookDX: number; lookDY: n
 
 type Awareness = 'idle' | 'search' | 'alert';
 interface Enemy {
-  mesh: THREE.Mesh; eye: THREE.Sprite; hp: number; cd: number; flash: number; dying: number;
+  mesh: THREE.Object3D; mon: Monster; last: THREE.Vector3; eye: THREE.Sprite; hp: number; cd: number; flash: number; dying: number;
   knock: THREE.Vector3; heading: number; state: Awareness; aware: number; home: THREE.Vector3; patrol: number;
 }
 interface Shot { obj: THREE.Object3D; vel: THREE.Vector3; life: number; prev: THREE.Vector3 }
@@ -91,7 +92,7 @@ export class World {
   private fightOver = false;
   private bob = 0; private stepT = 0;
   private hand: THREE.Sprite;
-  private redTex: THREE.Texture | null = null;
+  private shadowTick = 0;
   private disposed = false;
   private auto: { at: string | number; dist: number; done: boolean } | null = null;
   private dpr = 1; private maxDpr = 1; private frameAvg = 16; private tuneT = 0; private fpsShown = 0;
@@ -103,6 +104,8 @@ export class World {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.2;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // real-time shadows from each zone's key light (moon, lamps); soft PCF on high, refreshed less often on low
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     this.camera = new THREE.PerspectiveCamera(72, 1, 0.05, 900);
@@ -223,7 +226,7 @@ export class World {
     if (!this.avatarTex) return;
     const img = this.avatarTex.image as HTMLImageElement, h = 1.68, w = h * img.width / img.height;
     this.avatar = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: this.avatarTex, transparent: true, alphaTest: 0.1, roughness: 0.9 }));
-    this.avatar.visible = this.view === 'third';
+    this.avatar.visible = this.view === 'third'; this.avatar.castShadow = true;
     if (this.cfg) this.dynamic.add(this.avatar);
   }
 
@@ -234,7 +237,7 @@ export class World {
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const h = 1.68, w = h * (tex.image.width / tex.image.height);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.08, roughness: 0.85, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }));
-      m.position.set(spot.x, h / 2, spot.z);
+      m.position.set(spot.x, h / 2, spot.z); m.castShadow = true;
       this.dynamic.add(m); this.billboards.push(m);
       if (c.powered) { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(`hsl(${c.hue},100%,60%)`), transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })); g.scale.set(w * 2.2, h * 1.5, 1); g.position.copy(m.position); this.dynamic.add(g); }
       const it = z.interactables[c.id === 'amane-sora' ? 'sora' : c.id];
@@ -243,16 +246,17 @@ export class World {
   }
 
   private spawnEnemies(n: number) {
-    this.redTex ??= redactorTexture();
     const z = this.zone!, spots = ['enemyA', 'enemyB', 'enemyC'].map(k => z.spots[k]).filter(Boolean);
     for (let i = 0; i < n; i++) {
       const s = spots[i % spots.length] ?? new THREE.Vector3((i - 1) * 2, 0, -4);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.9), new THREE.MeshStandardMaterial({ map: this.redTex, transparent: true, alphaTest: 0.05, roughness: 0.7, emissive: 0xffffff, emissiveMap: this.redTex, emissiveIntensity: 0.25 }));
-      m.position.set(s.x, 0.95, s.z);
-      const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
-      eye.scale.setScalar(0.35); eye.position.y = 1.15; m.add(eye);
+      const mon = MONSTERS[MONSTER_ORDER[i % MONSTER_ORDER.length]]();
+      const m = mon.root; m.position.set(s.x, mon.baseY, s.z);
+      const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      eye.scale.setScalar(0.3); mon.eye.add(eye);
       this.dynamic.add(m);
-      this.enemies.push({ mesh: m, eye, hp: 3, cd: 1 + i * 0.4, flash: 0, dying: 0, knock: new THREE.Vector3(), heading: (i - 1) * 0.6, state: 'idle', aware: 0, home: s.clone(), patrol: i * 1.7 });
+      const heading = (i - 1) * 0.6;
+      m.rotation.y = heading + Math.PI;
+      this.enemies.push({ mesh: m, mon, last: m.position.clone(), eye, hp: 3, cd: 1 + i * 0.4, flash: 0, dying: 0, knock: new THREE.Vector3(), heading, state: 'idle', aware: 0, home: s.clone(), patrol: i * 1.7 });
     }
     this.report();
   }
@@ -437,6 +441,8 @@ export class World {
     this.updateShots(dt);
     this.updateTarget();
     this.updateMarkers();
+    // on low quality, shadows refresh every third frame
+    this.renderer.shadowMap.autoUpdate = this.quality !== 'low' || (++this.shadowTick % 3 === 0);
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
   };
 
@@ -470,18 +476,17 @@ export class World {
 
   private updateEnemies(dt: number, frozen: boolean) {
     const cfg = this.cfg!;
+    if (this.enemies.length) tickMonsters(this.t);
     for (const e of this.enemies) {
-      const m = e.mesh, mat = m.material as THREE.MeshStandardMaterial, em = e.eye.material as THREE.SpriteMaterial;
-      m.rotation.y = Math.atan2(this.camera.position.x - m.position.x, this.camera.position.z - m.position.z);
+      const m = e.mesh, mon = e.mon, em = e.eye.material as THREE.SpriteMaterial;
       if (e.dying) {
-        e.dying += dt; m.scale.set(1 + e.dying * 0.6, Math.max(0.01, 1 - e.dying * 1.4), 1);
-        mat.opacity = Math.max(0, 1 - e.dying * 1.3); em.opacity = 0;
-        if (e.dying > 0.9 && m.parent) this.dynamic.remove(m);
+        e.dying += dt; mon.die(Math.min(1, e.dying / 1.4), dt); em.opacity = 0;
+        if (e.dying > 1.6 && m.parent) this.dynamic.remove(m);
         continue;
       }
       e.flash = Math.max(0, e.flash - dt);
-      mat.color.setRGB(1, e.flash > 0 ? 0.4 : 1, e.flash > 0 ? 0.4 : 1);
-      if (frozen) { mat.color.setRGB(0.55, 0.75, 1); continue; }
+      if (frozen) { mon.flash('frozen'); continue; }
+      mon.flash(e.flash > 0 ? 'hit' : null);
       if (e.knock.lengthSq() > 0.01) { m.position.addScaledVector(e.knock, dt); e.knock.multiplyScalar(Math.max(0, 1 - dt * 4)); }
       v1.copy(this.pos).sub(m.position); v1.y = 0;
       const d = v1.length();
@@ -500,7 +505,7 @@ export class World {
         em.color.setRGB(1, 1 - e.aware * 0.6, 1 - e.aware); em.opacity = e.aware > 0.02 ? 0.4 + e.aware * 0.6 : 0;
       } else {
         e.heading = Math.atan2(-v1.x, -v1.z);
-        if (d > 1.7) m.position.addScaledVector(v1.normalize(), 1.35 * dt);
+        if (d > 1.7) m.position.addScaledVector(v1.normalize(), mon.speed * dt);
         em.color.setRGB(1, 0.15, 0.15); em.opacity = 0.9;
         e.cd -= dt;
         if (d < 2.0 && e.cd <= 0 && this.hp > 0) {
@@ -508,8 +513,13 @@ export class World {
           if (this.hp <= 0) { this.fightOver = true; cfg.on.defeated(); }
         }
       }
-      m.position.y = 0.95 + Math.sin(this.t * 6 + m.id) * 0.02;
+      // turn the body smoothly toward where it's looking
+      let dr = e.heading + Math.PI - m.rotation.y; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI;
+      m.rotation.y += dr * Math.min(1, dt * 5);
       const b = this.zone!.bounds; m.position.x = THREE.MathUtils.clamp(m.position.x, b.minX, b.maxX); m.position.z = THREE.MathUtils.clamp(m.position.z, b.minZ, b.maxZ);
+      m.position.y = mon.baseY;
+      const speed = Math.hypot(m.position.x - e.last.x, m.position.z - e.last.z) / Math.max(dt, 1e-3); e.last.copy(m.position);
+      mon.update(this.t, dt, { speed, alert: e.state === 'alert' ? 1 : e.aware });
     }
   }
 

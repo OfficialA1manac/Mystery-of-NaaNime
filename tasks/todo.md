@@ -27,6 +27,11 @@
 - [x] 3P over-shoulder camera with back sprites; sprint, crouch, vision cones, takedowns, waypoints
 - [x] e2e + footage
 
+## v0.5 (done)
+- [x] PBR surface library + shadows + modelled props in all four zones
+- [x] Redactors redesigned as real-object 3D monsters (Typist, Censor, Shredder) with paper-burst deaths
+- [x] e2e ALL PASSED + footage
+
 ## Next
 - [ ] Creator: rewrite/approve DRAFT prologues + Chapter 0s; sync new characters as they're finished
 - [ ] Save server (free tier): wallet-signed saves keyed by token, ownerOf check, so progress follows the NFT across devices

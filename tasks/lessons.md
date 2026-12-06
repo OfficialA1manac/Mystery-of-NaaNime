@@ -9,3 +9,5 @@
 - After a fight win the story takes over ~1.4s later: wait for the first-person view to close before checking the next scene.
 - requestAnimationFrame runs before paint: to show UI before heavy work, hop rAF → setTimeout(0).
 - Puppeteer polling stalls while the page's main thread is busy: measure latency inside the page (MutationObserver + rAF), not with waitForSelector timing.
+- Monsters/props: build from recognisable real objects (typewriter, books, shredder) with PBR maps; flat cutouts and plain boxes read as blobs.
+- Check new models on a turntable page (dev/monsters.html) before judging them from gameplay screenshots, where companions can block the view.

@@ -20,6 +20,12 @@
   - Camera: 1P default, 3P over-the-shoulder (button `1P/3P`, key V) using the character's generated back sprite.
   - Play: sprint (stick past its rim / Shift), crouch (C), Redactor vision cones + awareness, stealth takedown from behind, aim assist, GTA-style waypoints with distance on objectives, TLOU-style beacons, Clue/Spotted/Takedown toasts. `?fps` shows the frame readout.
 
+- **v0.5 (Dec 6): realistic graphics + Redactors built from real objects**
+  - `src/game3d/materials.ts`: procedural PBR surfaces (colour + normal + roughness maps): wood floor, yakisugi siding, plaster, asphalt with puddles, concrete, painted/chipped steel, brushed steel, cloth, grass, rock, kawara tiles. Generated once, cached.
+  - Real-time shadows: one shadow-casting key light per zone (moon through the lantern glass / over the street / through the shop window / over the headland), PCF soft; on low quality they refresh every 3rd frame. `lit()` marks meshes.
+  - Zones rebuilt with modelled props: Fresnel lens + cast-iron pedestal + diamond astragals + copper dome (Inubosaki); gabled kawara roofs, noren, paper lanterns, AC units, bicycle, concrete poles with transformers, curved street lamps (spot lights), vending machines with drinks, torii with curved kasagi, stone steps (Onomichi); grandfather clock with pendulum, bezelled wall clocks, extruded gears, magnifier lamp, pocket watch, bookshelf carcass, sash window, display counter, rug (clock shop); lathe tower with gallery/lantern/dome, wind-swayed instanced grass, volcanic rocks, timber fence (cliff).
+  - `src/game3d/monsters.ts`: three 3D Redactors, all real objects, animated, shadow-casting, burst into paper on death: **Typist** (empty white coat full of TV static, typewriter head with moving carriage, coiled phone-cord neck, fountain-pen-nib fingers dripping ink), **Censor** (floating chained book stack, top book opens as a jaw of redacted pages, camera-lens eye, swinging padlock, orbiting pages), **Shredder** (paper shredder on four desk-lamp legs with springs, spinning cutter rollers, shredded strips, power-cord tail). Spawn order typist → shredder → censor. Dev turntable: `npx vite` → /dev/monsters.html?kind=censor&alert=1.
+
 ## Architecture
 - Vite + React + TS, static build (`base: './'`), no backend yet.
 - `src/engine/` pure story engine (types, engine, save stores). Fully unit-tested.
