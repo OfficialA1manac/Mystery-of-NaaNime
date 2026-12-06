@@ -91,3 +91,16 @@ export const sfx = {
   power: () => tone([220, 330, 440, 660], 1.4, 0.05, 'sawtooth'),
   titleHit: () => tone([73.42, 110, 146.83, 220], 3.2, 0.06),
 };
+
+// first-person sounds
+export const sfx3d = {
+  step: () => { if (!ctx || !master) return; const c = ctx, t = c.currentTime, n = c.createBufferSource(); n.buffer = noiseBuffer(c, true); const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; const g = c.createGain(); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); n.connect(f).connect(g).connect(master); n.start(t, Math.random() * 2); n.stop(t + 0.13); },
+  shoot: () => tone([660, 990], 0.25, 0.04, 'triangle'),
+  hit: () => tone([110, 70], 0.35, 0.12, 'sawtooth'),
+  kill: () => { tone([300, 200, 120], 0.6, 0.06, 'square'); },
+  freeze: () => tone([880, 660, 440, 330], 1.6, 0.05),
+  violet: () => tone([392, 466.16, 587.33, 783.99], 1.4, 0.05, 'sawtooth'),
+  gravity: () => tone([55, 82.4, 110], 1.0, 0.18, 'sawtooth'),
+  fold: () => tone([1200, 600, 300], 0.4, 0.06, 'sine'),
+  clue: () => tone([523.25, 659.25, 783.99, 1046.5], 1.2, 0.04),
+};

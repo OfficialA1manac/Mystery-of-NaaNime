@@ -15,6 +15,12 @@
 - [x] Cinematic prologue; chapters re-staged; tests for staging; e2e covers gate, preview, both chapters, on-chain sale handoff
 - [x] GitHub Pages deploy + CI workflow
 
+## v0.3 (done)
+- [x] First-person engine (Three.js): touch joystick + look, desktop keys, collisions, targeting, billboard characters
+- [x] Zones: Gatehouse (Inubosaki), Minamisato (Onomichi), Kurogane Clocks, the cliff
+- [x] Powers in the world (stop time, unwrite, gravity, fold), clues that unlock choices, talking, Redactor fights
+- [x] Chapter 0s restructured into play + cutscene; lint + e2e for both (ALL PASSED), gameplay footage
+
 ## Next
 - [ ] Creator: rewrite/approve DRAFT prologues + Chapter 0s; sync new characters as they're finished
 - [ ] Save server (free tier): wallet-signed saves keyed by token, ownerOf check, so progress follows the NFT across devices

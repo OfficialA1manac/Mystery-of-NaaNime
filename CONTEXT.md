@@ -3,7 +3,12 @@
 ## Decisions (Dec 2026, creator)
 - Separate repo `OfficialA1manac/Mystery-of-NaaNime` (private). Game title in UI: "NaaNime's Adversarial Evolution".
 - Play gate: **must connect a wallet holding a NaaNime NFT** (no Echo mode). Before the contract is deployed, the founder wallet gets a Creator preview of every character.
-- Presentation: **cinematic** (TLOU-style): scenes play out beat by beat with camera shots (wide/medium/close), procedural animated sets, full-body cut-outs with power effects, subtitles, WebAudio score/ambience, timed decisions where silence is the default, "X will remember that." notices.
+- Gameplay: **first person + cutscenes** (creator choice, Dec 6): Three.js world; you move/look/act as the character; story moments cut to cinematics. Player does a balance of exploring + clues, powers to solve things, fights (Redactors), talking to characters — all tied to the owner's choices.
+  - `node.play {zone, objective, actions[{at,label,power?,choice?|goal?|effects?,say?}], fight?, spawn?}`: in-world actions take the node's choices; clues set flags that unlock later choices; fights advance on win. Lint guarantees every choice has an in-world action.
+  - Zones (`src/game3d/zones.ts`) are modelled on real places: Minamisato = Onomichi (Hiroshima), Gatehouse/cliff = Inubosaki Lighthouse (Chiba). Region → real-place map: docs/locations.md.
+  - Controls: left thumb joystick, right thumb look, prompt button to act, power buttons (Rai Sapphire/Violet, Sora Gravity/Fold), attack in fights. Desktop: WASD/arrows, E, Q, R, Space.
+  - `?debug` exposes window.__world (goto/walk/state) for automated play and footage (scripts/e2e-fp.mjs --walk --video).
+- Presentation in cutscenes: **cinematic** (TLOU-style): scenes play out beat by beat with camera shots (wide/medium/close), procedural animated sets, full-body cut-outs with power effects, subtitles, WebAudio score/ambience, timed decisions where silence is the default, "X will remember that." notices.
 - Hosting: GitHub Pages (repo public) — https://officiala1manac.github.io/Mystery-of-NaaNime/ — Deploy with `npm run deploy` (tests, builds, force-pushes dist to gh-pages). GitHub Actions is blocked by an account billing lock, so the workflow is manual-only for now.
 - Narration: **hybrid** — creator writes main arcs/key choices; an AI narrator writes side chapters inside canon (not built yet; `Chapter.kind: 'side'` reserved).
 - Editions: **separate stories** — each token id has its own save.

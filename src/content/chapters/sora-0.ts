@@ -21,9 +21,18 @@ export const sora0: Chapter = {
       scene: { set: 'clockshop', shot: 'medium', cast: [{ id: SORA, pos: 'center', state: 'power' }], focus: SORA },
       text: [
         'When she stands, the broken chimney stones stand with her.',
-        'They lift off the floor and circle her, slowly, like they\'ve been waiting to be asked.',
         'It doesn\'t feel like a power. It feels like remembering how to breathe.',
       ],
+      play: {
+        zone: 'clockshop', objective: 'Get your bearings. The stones answer to you.',
+        spawn: [0, 0.5, 0],
+        actions: [
+          { at: 'stones', label: 'Lift the stones', power: 'power', choice: 'play' },
+          { at: 'clock', label: 'Listen to the clocks', choice: 'still' },
+          { at: 'bookshelf', label: 'Check the bookshelf', effects: [{ flag: 'saw_book', set: true }, { thread: 'author', open: true }],
+            say: ['A book with no title on the spine. My page is the same paper.'] },
+        ],
+      },
       choices: [
         { id: 'play', text: 'Spin them faster.', hint: 'Gravity Field', effects: [{ stat: 'mastery.gravity', add: 1 }], to: 'window' },
         { id: 'still', text: 'Let them settle. Listen.', effects: [{ stat: 'alignment', add: -5 }], to: 'listen' },
@@ -31,7 +40,7 @@ export const sora0: Chapter = {
     },
     listen: {
       id: 'listen', art: 'rest',
-      scene: { set: 'clockshop', shot: 'close', focus: SORA },
+      scene: { set: 'clockshop', shot: 'close', cast: [{ id: SORA, pos: 'center' }], focus: SORA },
       text: [
         'Under the silence of the stopped clocks, something is ticking. Very quietly.',
         'It\'s coming from the page.',
@@ -44,10 +53,15 @@ export const sora0: Chapter = {
       scene: { set: 'harbour', shot: 'wide', cast: [{ id: SORA, pos: 'center' }] },
       text: [
         'Through the dusty window: a lighthouse on the far cliff.',
-        'Its beam is a five-point star. Every time it passes, the whole town holds still for a heartbeat.',
-        'Every time but one. It never touched her.',
+        'Every time its star passes, the town holds still. Every time but one. It never touched her.',
       ],
-      timer: { seconds: 14, default: 'wait' },
+      play: {
+        zone: 'clockshop', objective: 'Wait for whoever keeps that light — or go and look.',
+        actions: [
+          { at: 'window', label: 'Fold space to the cliff', power: 'second', choice: 'jump' },
+          { at: 'workbench', label: 'Sit on the workbench and wait', choice: 'wait' },
+        ],
+      },
       choices: [
         { id: 'wait', text: 'Stay. Whoever keeps that light will come.', effects: [{ stat: 'bond.kurogane-rai', add: 10 }], to: 'arrive', key: true },
         { id: 'jump', text: 'Fold space. Go look.', hint: 'Fold · +1 Echo', effects: [{ stat: 'cost', add: 8 }, { stat: 'mastery.fold', add: 1 }], to: 'echo', key: true },
@@ -58,10 +72,22 @@ export const sora0: Chapter = {
       scene: { set: 'gatehouse', shot: 'wide', cast: [{ id: SORA, pos: 'center', state: 'second' }] },
       text: [
         'She folds. Wind in her face. The beam sweeps past, close enough to touch.',
-        'Then she\'s back on the shop floor, as if the story pulled her home.',
-        'On the cliff, a faint copy of her stays a few seconds longer, looking back. An Echo.',
-        'She isn\'t sure it wanted to come back.',
+        'Behind her, in the shop, a faint copy of her stays a few seconds longer, looking out of the window. An Echo.',
+        'She isn\'t sure it wanted to stay behind.',
       ],
+      next: 'cliff',
+    },
+    cliff: {
+      id: 'cliff', art: 'rest',
+      scene: { set: 'gatehouse', shot: 'wide', cast: [{ id: SORA, pos: 'center' }] },
+      text: ['The beam sweeps past. Close enough to touch.'],
+      play: {
+        zone: 'cliff', objective: 'Look around before the story pulls you back.',
+        actions: [
+          { at: 'beam', label: 'Reach into the light', effects: [{ flag: 'touched_beam', set: true }], say: ['It goes straight through my hand. The light doesn\'t know I\'m here.'] },
+          { at: 'edge', label: 'Fold back to the clock shop', power: 'second', goal: true },
+        ],
+      },
       next: 'arrive',
     },
     arrive: {
@@ -89,8 +115,20 @@ export const sora0: Chapter = {
       timer: { seconds: 8, default: 'up' },
       choices: [
         { id: 'up', text: 'Grab him. Fall upward.', hint: 'Fold · +1 Echo', effects: [{ stat: 'cost', add: 8 }, { stat: 'bond.kurogane-rai', add: 20 }], to: 'escape', key: true },
-        { id: 'stones', text: 'Throw every stone at the white coat.', hint: 'Gravity Field', effects: [{ stat: 'mastery.gravity', add: 1 }, { stat: 'alignment', add: 10 }], to: 'barrage', key: true },
+        { id: 'stones', text: 'Throw every stone at the white coat.', hint: 'Fight · Gravity Field', effects: [{ stat: 'mastery.gravity', add: 1 }, { stat: 'alignment', add: 10 }], to: 'barrage-fight', key: true },
       ],
+    },
+    'barrage-fight': {
+      id: 'barrage-fight', art: 'power',
+      scene: { set: 'clockshop', shot: 'wide', clocks: 'running', cast: [{ id: SORA, pos: 'right', state: 'power' }, { id: RAI, pos: 'left' }] },
+      text: ['The white coat doesn\'t come alone.'],
+      play: {
+        zone: 'clockshop', objective: 'Hold them off. Gravity hurls stones; Fold slips you out of reach.',
+        actions: [],
+        fight: { enemies: 2 },
+        spawn: [0, 1.5, 0],
+      },
+      next: 'barrage',
     },
     barrage: {
       id: 'barrage', art: 'power',

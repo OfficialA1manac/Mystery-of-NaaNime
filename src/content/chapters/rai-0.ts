@@ -25,7 +25,17 @@ export const rai0: Chapter = {
         'Something crosses that never touched the light at all.',
         '[Rai] …That\'s not possible.',
       ],
-      timer: { seconds: 12, default: 'go-now' },
+      play: {
+        zone: 'gatehouse', objective: 'Something crossed without the light. Decide how to follow it.',
+        actions: [
+          { at: 'logbook', label: 'Read the crossing log', effects: [{ flag: 'read_log', set: true }],
+            say: ['Every crossing for four years, in my own handwriting.', 'Tonight: nothing. But I felt it land — down in Minamisato.'] },
+          { at: 'photo', label: 'Look at the photo', effects: [{ flag: 'family_photo', set: true }, { thread: 'quiet-night', open: true }],
+            say: ['Mom, Dad, Hana. And me, before the white hair.', 'I keep it face down most nights.'] },
+          { at: 'lamp', label: 'Read the future in the light', power: 'power', choice: 'foresight' },
+          { at: 'stairs', label: 'Go down to Minamisato', choice: 'go-now' },
+        ],
+      },
       choices: [
         { id: 'go-now', text: 'Go now.', hint: 'Whatever it is, it should not exist', effects: [{ stat: 'alignment', add: -5 }], to: 'harbour', key: true },
         { id: 'foresight', text: 'Read the future first.', hint: 'Sapphire Gate · fatigue', effects: [{ stat: 'mastery.time', add: 1 }], to: 'foresight' },
@@ -47,23 +57,47 @@ export const rai0: Chapter = {
       scene: { set: 'harbour', shot: 'wide', cast: [{ id: RAI, pos: 'center' }] },
       text: [
         'Minamisato. Salt, diesel and fog.',
-        'The clock shop has been boarded up for four years. He has not stepped inside since the winter the house went quiet.',
-        'The door is open.',
+        'The clock shop has been boarded up for four years. The door is open.',
       ],
+      play: {
+        zone: 'harbour', objective: 'Get to the clock shop at the end of the street.',
+        actions: [
+          { at: 'poster', label: 'Read the poster', effects: [{ flag: 'saw_poster', set: true }],
+            say: ['MISSING — The Kurogane Family. Four years of rain on it.', 'Nobody in town looks at it anymore. Nobody but Kai.'] },
+          { at: 'phone', label: 'Call Kai', choice: 'kai' },
+          { at: 'shop-door', label: 'Go into the clock shop', choice: 'enter' },
+        ],
+      },
       choices: [
-        { id: 'enter', text: 'Go in.', to: 'shop' },
+        { id: 'enter', text: 'Go in.', to: 'shop-enter' },
         { id: 'kai', text: 'Call Kai first.', hint: 'He lives two streets away', effects: [{ stat: 'bond.minato-kai', add: 10 }, { thread: 'kai-secret', open: true }], to: 'kai', key: true },
       ],
     },
     kai: {
       id: 'kai', art: 'rest',
-      scene: { set: 'harbour', shot: 'close', focus: RAI },
+      scene: { set: 'harbour', shot: 'close', cast: [{ id: RAI, pos: 'center' }], focus: RAI },
       text: [
         'Kai answers on the first ring. Like he was awake. Waiting.',
         '[Kai] Don\'t go in alone.',
         '[Kai] I mean — it\'s late. Just… be careful.',
         'He hangs up before Rai can ask what he meant.',
       ],
+      next: 'shop-enter',
+    },
+    'shop-enter': {
+      id: 'shop-enter', art: 'rest',
+      scene: { set: 'clockshop', shot: 'wide', cast: [{ id: RAI, pos: 'left' }, { id: SORA, pos: 'right', state: 'power' }] },
+      text: ['Every clock on the wall is stopped at 3:12.'],
+      play: {
+        zone: 'clockshop', objective: 'Someone is inside. Find out who.',
+        actions: [
+          { at: 'workbench', label: 'Look at the workbench', effects: [{ flag: 'dad_tools', set: true }],
+            say: ['Dad\'s tools, exactly where he left them. Dust in the shape of his hands.'] },
+          { at: 'bookshelf', label: 'Check the bookshelf', effects: [{ flag: 'emi_books', set: true }, { stat: 'cost', add: -2 }],
+            say: ['Mom\'s books. One spine is blank — the one she never finished.', 'I remember her reading it to Hana. I remember. Good.'] },
+          { at: 'sora', label: 'Talk to the girl', goal: true },
+        ],
+      },
       next: 'shop',
     },
     shop: {
@@ -106,6 +140,7 @@ export const rai0: Chapter = {
       choices: [
         { id: 'truth', text: 'Tell her who wrote it.', effects: [{ stat: 'bond.amane-sora', add: 10 }, { thread: 'quiet-night', open: true }], to: 'redactor', key: true },
         { id: 'lie', text: 'Say nothing.', hint: 'Ask her name instead', effects: [{ flag: 'hid_mother', set: true }], to: 'redactor' },
+        { id: 'shelf', text: '"There\'s a book on that shelf with no title."', hint: 'Found: the unfinished book', if: { flag: 'emi_books' }, effects: [{ stat: 'bond.amane-sora', add: 20 }, { thread: 'author', open: true }], to: 'redactor', key: true },
         { id: 'rewrite', text: 'Unwrite the page.', hint: 'Violet Ascension · costs a memory', effects: [{ stat: 'cost', add: 10 }, { stat: 'mastery.rewrite', add: 1 }, { stat: 'alignment', add: 20 }], to: 'refuse', key: true },
       ],
     },
@@ -131,10 +166,22 @@ export const rai0: Chapter = {
       ],
       timer: { seconds: 10, default: 'ask' },
       choices: [
-        { id: 'fight', text: 'Step between them.', hint: 'Blue, then violet', effects: [{ stat: 'bond.amane-sora', add: 15 }, { stat: 'cost', add: 5 }], to: 'clash', key: true },
+        { id: 'fight', text: 'Step between them.', hint: 'Fight · blue, then violet', effects: [{ stat: 'bond.amane-sora', add: 15 }], to: 'clash-fight', key: true },
         { id: 'run', text: '"Can you fall upward with two?"', effects: [{ stat: 'bond.amane-sora', add: 20 }, { stat: 'alignment', add: -5 }], to: 'flee', key: true },
         { id: 'ask', text: '"Who sent you?"', to: 'ask' },
       ],
+    },
+    'clash-fight': {
+      id: 'clash-fight', art: 'power',
+      scene: { set: 'clockshop', shot: 'wide', clocks: 'running', cast: [{ id: RAI, pos: 'left', state: 'power' }, { id: SORA, pos: 'right', state: 'power' }] },
+      text: ['The white coat splits into three. Static where his edges should be.'],
+      play: {
+        zone: 'clockshop', objective: 'Stop the Redactors. Sapphire Gate freezes them; Violet Ascension unwrites one, at a cost.',
+        actions: [],
+        fight: { enemies: 3 },
+        spawn: [0, 1.5, 0],
+      },
+      next: 'clash',
     },
     clash: {
       id: 'clash', art: 'second',

@@ -199,6 +199,30 @@ export function lintChapter(chapter: Chapter): string[] {
     if (new Set(cids).size !== cids.length) errs.push(`${id}: duplicate choice ids`);
     if (n.timer && !cids.includes(n.timer.default)) errs.push(`${id}: timer default "${n.timer.default}" is not a choice`);
     if (n.timer && (n.choices ?? []).find(c => c.id === n.timer!.default)?.if) errs.push(`${id}: timer default must not be conditional`);
+    if (n.play) {
+      const p = n.play;
+      for (const a of p.actions) {
+        if (a.choice && !cids.includes(a.choice)) errs.push(`${id}: play action "${a.at}" takes unknown choice "${a.choice}"`);
+        if (a.goal && !n.next) errs.push(`${id}: play action "${a.at}" is a goal but the node has no next`);
+        if (!a.choice && !a.goal && !a.effects && !a.say) errs.push(`${id}: play action "${a.at}" does nothing`);
+      }
+      if (p.fight?.choice && !cids.includes(p.fight.choice)) errs.push(`${id}: fight takes unknown choice "${p.fight.choice}"`);
+      if (p.fight && !p.fight.choice && !n.next) errs.push(`${id}: fight needs a next node or a choice`);
+      const exits = p.actions.filter(a => a.choice || a.goal).length + (p.fight ? 1 : 0);
+      if (!exits) errs.push(`${id}: play node has no way to move the story on`);
+      // every visible choice must be reachable in the world, or the player could be stuck
+      for (const c of n.choices ?? []) if (!p.actions.some(a => a.choice === c.id) && p.fight?.choice !== c.id) errs.push(`${id}: choice "${c.id}" has no in-world action`);
+      if (n.timer) errs.push(`${id}: timers are for cutscenes, not play nodes`);
+      if (n.end) errs.push(`${id}: endings must be cutscenes`);
+    }
+  }
+  // a cutscene that starts right after first-person play has no previous shot to inherit: it must stage its cast
+  for (const n of Object.values(chapter.nodes)) {
+    if (!n.play) continue;
+    for (const to of [...(n.choices ?? []).map(c => c.to), ...(n.next ? [n.next] : [])]) {
+      const m = chapter.nodes[to];
+      if (m && !m.play && !m.scene?.cast) errs.push(`${to}: follows play node ${n.id}, so it needs scene.cast`);
+    }
   }
   const seen = new Set<string>(); const stack = [chapter.start];
   while (stack.length) {
@@ -208,6 +232,25 @@ export function lintChapter(chapter: Chapter): string[] {
   for (const id of ids) if (!seen.has(id)) errs.push(`${id}: unreachable`);
   if (!ids.some(id => chapter.nodes[id].end)) errs.push('no ending');
   return errs;
+}
+
+// ---- first person ----------------------------------------------------------------------------------
+
+/** A clue picked up in the world: applied once per node visit, logged so later owners see it in the recap. */
+export function useClue(s: SaveState, chapter: Chapter, ch: CharacterDef, at: string, now = Date.now()): SaveState {
+  const node = chapter.nodes[s.node!];
+  const a = node.play?.actions.find(x => x.at === at);
+  if (!a?.effects) return s;
+  const key = `clue:${chapter.id}:${at}`;
+  if (s.flags[key]) return s;
+  const out = apply({ ...s, flags: { ...s.flags, [key]: true } }, a.effects, ch);
+  return { ...out, log: [...out.log, { chapter: chapter.id, node: node.id, choice: `clue:${at}`, text: `Found: ${a.label.replace(/^(Inspect|Read|Look at|Check)\s+/i, '')}`, key: false, owner: currentOwner(s), at: now }], updatedAt: now };
+}
+
+/** Actions available right now in a play node (conditions + choices that are visible). */
+export function playActions(s: SaveState, node: StoryNode) {
+  const visible = new Set(visibleChoices(s, node).map(c => c.id));
+  return (node.play?.actions ?? []).filter(a => test(s, a.if) && (!a.choice || visible.has(a.choice)));
 }
 
 // ---- staging ---------------------------------------------------------------------------------------

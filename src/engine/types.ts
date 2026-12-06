@@ -48,6 +48,40 @@ export type Shot = 'wide' | 'medium' | 'close';
 export interface CastMember { id: string; pos?: 'left' | 'center' | 'right'; state?: ArtState }
 export interface Scene { set: SetId; shot?: Shot; cast?: CastMember[]; focus?: string; clocks?: 'stopped' | 'running' }
 
+/** First-person areas. Each zone is a 3D level with named interactables (see src/game3d/zones). */
+export type ZoneId = 'gatehouse' | 'harbour' | 'clockshop' | 'cliff';
+/** Powers in first person: 'power' = tap form (Rai: Sapphire Gate, Sora: Gravity), 'second' = double-tap form (Rai: Violet Ascension, Sora: Fold). */
+export type PowerSlot = 'power' | 'second';
+
+/** Something the player does in the world while this node is playable. */
+export interface PlayAction {
+  /** Interactable id in the zone (lamp, stairs, sora, shop-door, …). */
+  at: string;
+  /** Prompt on screen when looking at it, e.g. "Inspect the logbook". */
+  label: string;
+  /** If set, the player must use this power on it (looking at it) instead of tapping Interact. */
+  power?: PowerSlot;
+  /** Takes this choice of the node (the in-world way to decide). */
+  choice?: string;
+  /** Completing it moves the story on via the node's `next`. */
+  goal?: boolean;
+  /** Clue: applied once, never moves the story; usually sets a flag that unlocks a choice later. */
+  effects?: Effect[];
+  /** Inner voice shown as a caption when it's used. */
+  say?: string[];
+  if?: Condition;
+}
+
+export interface Play {
+  zone: ZoneId;
+  objective: string;
+  actions: PlayAction[];
+  /** Redactors attack; beating them all moves the story on (node `next`, or `choice` if given). */
+  fight?: { enemies: number; choice?: string };
+  /** Where the player stands when the node starts: [x, z, facing in degrees]. Default: the zone's start. */
+  spawn?: [number, number, number];
+}
+
 export interface StoryNode {
   id: string;
   /** Paragraphs. Supports {{name}}, {{title}}, {{owner}} and {{cost}} placeholders. */
@@ -57,6 +91,8 @@ export interface StoryNode {
   /** Staging for the cinematic reader. Omitted fields carry over from the previous node. */
   scene?: Scene;
   choices?: Choice[];
+  /** First-person: the player has control in a 3D zone until an action or fight moves the story on. */
+  play?: Play;
   /** Decide before the timer runs out, or the default choice is taken (silence is a choice too). */
   timer?: { seconds: number; default: string };
   next?: string;

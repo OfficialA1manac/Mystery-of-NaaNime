@@ -10,7 +10,7 @@ import { Roster, type Slot } from './screens/Roster';
 import { Home } from './screens/Home';
 import { Prologue } from './screens/Prologue';
 import { TurningPointScreen } from './screens/TurningPoint';
-import { CinematicReader } from './screens/CinematicReader';
+import { ChapterPlayer } from './screens/ChapterPlayer';
 import { unlockAudio } from './scene/audio';
 
 export const GAME_TITLE = "NaaNime's Adversarial Evolution";
@@ -95,7 +95,7 @@ export function App() {
         <TurningPointScreen play={play} onSave={async s => { await update(s); setScreen('home'); }} />
       )}
       {play && screen === 'reader' && reading && (
-        <CinematicReader play={play} chapter={chapterById(reading)!} onSave={update} onLeave={() => { setReading(null); setScreen('home'); }} />
+        <ChapterPlayer play={play} chapter={chapterById(reading)!} onSave={update} onLeave={() => { setReading(null); setScreen('home'); }} />
       )}
     </div>
   );
